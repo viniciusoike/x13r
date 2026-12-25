@@ -159,30 +159,71 @@ test_that("a failed run writes nothing to the working directory", {
 })
 
 test_that("X-13 prints nothing to the process stdout", {
-  installed <- nzchar(system.file("Meta", package = "x13r"))
-  skip_if_not(installed, "x13r is not installed")
+  skip_if_not_installed_x13r()
 
   spec <- local_fixture("airpassengers")
-  script <- withr::local_tempfile(fileext = ".R")
-  writeLines(
-    c(
-      sprintf(
-        "loadNamespace('x13r', lib.loc = %s)",
-        deparse(dirname(system.file(package = "x13r")))
-      ),
-      sprintf("invisible(x13r:::x13_run(%s))", deparse(spec)),
-      "writeLines('done')"
-    ),
-    script
-  )
-  out <- system2(
-    file.path(R.home("bin"), "Rscript"),
-    shQuote(script),
-    stdout = TRUE
+  out <- run_in_new_session(
+    dirname(system.file(package = "x13r")),
+    sprintf("invisible(x13r:::x13_run(%s))", deparse(spec)),
+    "writeLines('done')"
   )
 
   expect_identical(tail(out, 1), "done")
   expect_no_match(out, "X-13ARIMA-SEATS|Execution")
+})
+
+# Reloading --------------------------------------------------------------------
+
+test_that("runs work again after the shared library could not be reloaded", {
+  skip_if_not_installed_x13r()
+  skip_on_os("windows") # a loaded library cannot be renamed there
+
+  lib <- withr::local_tempdir()
+  file.copy(system.file(package = "x13r"), lib, recursive = TRUE)
+  out <- run_in_new_session(
+    lib,
+    sprintf("spec <- %s", deparse(local_fixture("airpassengers"))),
+    "adjusts <- function() {",
+    "  file.exists(paste0(x13r:::x13_run(spec), '.s11'))",
+    "}",
+    "library_file <- getLoadedDLLs()[['x13r']][['path']]",
+    "hidden <- paste0(library_file, '.hidden')",
+    "stopifnot(file.rename(library_file, hidden))",
+    "err <- tryCatch(x13r:::x13_run(spec), error = identity)",
+    "writeLines(paste('class:', class(err)[1]))",
+    "options(warn = 2)",
+    "unloadNamespace('x13r')",
+    "writeLines('unloaded')",
+    "stopifnot(file.rename(hidden, library_file))",
+    "loadNamespace('x13r', lib.loc = lib)",
+    "writeLines(paste('after loading again:', adjusts()))",
+    "file.rename(library_file, hidden)",
+    "try(x13r:::x13_run(spec), silent = TRUE)",
+    "file.rename(hidden, library_file)",
+    "writeLines(paste('after retrying:', adjusts()))"
+  )
+
+  expect_contains(
+    out,
+    c(
+      "class: x13r_load_failed",
+      "unloaded",
+      "after loading again: TRUE",
+      "after retrying: TRUE"
+    )
+  )
+})
+
+test_that("X-13 refuses to run on the memory of an earlier run", {
+  spec <- local_fixture("airpassengers")
+  output <- x13_run(spec)
+
+  # Call the routine as x13_run() does, but without reloading the library.
+  routine <- getNativeSymbolInfo("x13r_run", getLoadedDLLs()[["x13r"]])
+  args <- c(paste0(output, ".console"), spec, "-n", "-s", "-o", output)
+  expect_error(.Call(routine, args), "state of an earlier run")
+
+  expect_true(file.exists(paste0(x13_run(spec), ".s11")))
 })
 
 # Errors -----------------------------------------------------------------------
@@ -191,7 +232,12 @@ test_that("an invalid spec raises an R error and keeps the session alive", {
   spec <- local_fixture("airpassengers")
   writeLines(c("series{", "  bogus = 1", "}"), paste0(spec, ".spc"))
 
-  expect_error(x13_run(spec), "\"bogus\" not found", class = "x13r_error")
+  err <- expect_error(
+    x13_run(spec),
+    "\"bogus\" not found",
+    class = "x13r_error"
+  )
+  expect_match(readLines(paste0(err$output, ".err")), "bogus", all = FALSE)
 
   output <- x13_run(local_fixture("airpassengers"))
   expect_equal(
@@ -208,7 +254,8 @@ test_that("a run that produces no seasonal adjustment is an error", {
     "seats{ save = (s11) }"
   )
 
-  expect_error(x13_run(spec), "noadmiss", class = "x13r_no_adjustment")
+  err <- expect_error(x13_run(spec), "noadmiss", class = "x13r_no_adjustment")
+  expect_true(file.exists(paste0(err$output, ".udg")))
 })
 
 test_that("a spec that asks for no seasonal adjustment succeeds", {

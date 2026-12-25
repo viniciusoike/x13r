@@ -13,13 +13,15 @@
 #' @section Errors:
 #' When X-13 fails, `x13_run()` raises an error of class `x13r_error` with the
 #' reasons that X-13 gave. Its `output` field holds the path of the output
-#' files. Two conditions have their own class, which inherits from
+#' files. Some conditions have their own class, which inherits from
 #' `x13r_error`:
 #'
 #' * `x13r_no_adjustment`: SEATS could not decompose the series, so X-13
 #'   finished without a seasonal adjustment.
 #' * `x13r_path_too_long`: a path or flag is longer than X-13 accepts, so it
-#'   did not start.
+#'   did not start. The error has no `output` field.
+#' * `x13r_load_failed`: the package could not reload its shared library, so
+#'   X-13 did not start. The error has no `output` field.
 #'
 #' A few internal X-13 failures still end the R session.
 #'
@@ -79,11 +81,33 @@ x13_run <- function(spec, flags = c("-n", "-s")) {
 # to start zeroed, and a second run would see values left by the first.
 # Reloading the shared library restores the memory of a new process. The
 # routine must be looked up after each reload, because its address can change.
-fresh_x13_routine <- function() {
-  path <- getLoadedDLLs()[["x13r"]][["path"]]
-  dyn.unload(path)
-  dll <- dyn.load(path)
+#
+# The path comes from the namespace, which still has it when an earlier reload
+# failed and left the library unloaded.
+fresh_x13_routine <- function(call = rlang::caller_env()) {
+  path <- getNamespaceInfo("x13r", "DLLs")[["x13r"]][["path"]]
+  if (is_x13_loaded()) {
+    dyn.unload(path)
+  }
+  dll <- tryCatch(
+    dyn.load(path),
+    error = function(cnd) {
+      cli::cli_abort(
+        c(
+          "Could not reload the X-13 library {.file {path}}.",
+          "i" = "Check that x13r is still installed there, then try again."
+        ),
+        class = c("x13r_load_failed", "x13r_error"),
+        call = call,
+        parent = cnd
+      )
+    }
+  )
   getNativeSymbolInfo("x13r_run", dll)
+}
+
+is_x13_loaded <- function() {
+  "x13r" %in% names(getLoadedDLLs())
 }
 
 # Path limits ------------------------------------------------------------------

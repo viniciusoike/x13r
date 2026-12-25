@@ -35,13 +35,15 @@ series at a time in each R process.
 
 When X-13 fails, \code{x13_run()} raises an error of class \code{x13r_error} with the
 reasons that X-13 gave. Its \code{output} field holds the path of the output
-files. Two conditions have their own class, which inherits from
+files. Some conditions have their own class, which inherits from
 \code{x13r_error}:
 \itemize{
 \item \code{x13r_no_adjustment}: SEATS could not decompose the series, so X-13
 finished without a seasonal adjustment.
 \item \code{x13r_path_too_long}: a path or flag is longer than X-13 accepts, so it
-did not start.
+did not start. The error has no \code{output} field.
+\item \code{x13r_load_failed}: the package could not reload its shared library, so
+X-13 did not start. The error has no \code{output} field.
 }
 
 A few internal X-13 failures still end the R session.

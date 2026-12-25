@@ -50,3 +50,20 @@ read_diagnostics <- function(output) {
 expected_s11 <- function(name) {
   read_x13_table(test_path("fixtures", name, "expected.s11"))
 }
+
+skip_if_not_installed_x13r <- function() {
+  installed <- nzchar(system.file("Meta", package = "x13r"))
+  skip_if_not(installed, "x13r is not installed")
+}
+
+# Runs lines of R code in a new R session, with x13r loaded from the library
+# `lib`, and returns what the session wrote to stdout.
+run_in_new_session <- function(lib, ...) {
+  script <- withr::local_tempfile(fileext = ".R")
+  setup <- c(
+    sprintf("lib <- %s", deparse(lib)),
+    "invisible(loadNamespace('x13r', lib.loc = lib))"
+  )
+  writeLines(c(setup, ...), script)
+  system2(file.path(R.home("bin"), "Rscript"), shQuote(script), stdout = TRUE)
+}
