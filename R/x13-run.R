@@ -4,7 +4,20 @@
 #' `<spec>.spc` and writes its output files next to it, using `spec` as the
 #' file prefix.
 #'
-#' @param spec Path to the spec file, without the `.spc` extension.
+#' X-13 prints its banner and progress messages to the process stdout, so
+#' [utils::capture.output()] and [sink()] do not catch them. It also keeps
+#' global state, so concurrent runs in one process are unsafe.
+#'
+#' @section Errors:
+#' When X-13 fails, `x13_run()` raises an error of class `x13r_error`. The
+#' message includes the `ERROR` lines from `<spec>.err` when X-13 writes that
+#' file. X-13 prints some errors, such as an unknown flag, only to stdout. A
+#' `spec` or flag longer than 500 bytes raises an error of class
+#' `x13r_path_too_long`, which inherits from `x13r_error`, before X-13 starts.
+#' A few internal X-13 failures still end the R session.
+#'
+#' @param spec Path to the spec file, without the `.spc` extension. The
+#'   normalized path can have at most 500 bytes.
 #' @param flags Command-line flags passed to X-13. The default matches
 #'   `seasonal::seas()`: `-n` skips the printed tables and `-s` writes the
 #'   diagnostics summary.

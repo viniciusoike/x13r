@@ -7,7 +7,8 @@
 x13_run(spec, flags = c("-n", "-s"))
 }
 \arguments{
-\item{spec}{Path to the spec file, without the \code{.spc} extension.}
+\item{spec}{Path to the spec file, without the \code{.spc} extension. The
+normalized path can have at most 500 bytes.}
 
 \item{flags}{Command-line flags passed to X-13. The default matches
 \code{seasonal::seas()}: \code{-n} skips the printed tables and \code{-s} writes the
@@ -21,4 +22,19 @@ Runs the X-13ARIMA-SEATS program inside the R process. X-13 reads
 \verb{<spec>.spc} and writes its output files next to it, using \code{spec} as the
 file prefix.
 }
+\details{
+X-13 prints its banner and progress messages to the process stdout, so
+\code{\link[utils:capture.output]{utils::capture.output()}} and \code{\link[=sink]{sink()}} do not catch them. It also keeps
+global state, so concurrent runs in one process are unsafe.
+}
+\section{Errors}{
+
+When X-13 fails, \code{x13_run()} raises an error of class \code{x13r_error}. The
+message includes the \code{ERROR} lines from \verb{<spec>.err} when X-13 writes that
+file. X-13 prints some errors, such as an unknown flag, only to stdout. A
+\code{spec} or flag longer than 500 bytes raises an error of class
+\code{x13r_path_too_long}, which inherits from \code{x13r_error}, before X-13 starts.
+A few internal X-13 failures still end the R session.
+}
+
 \keyword{internal}
