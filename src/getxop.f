@@ -43,7 +43,7 @@ C     Initialize argument counter and start processing program arguments
 C-----------------------------------------------------------------------
       numopt=1
       CALL setchr(' ',PFILCR,arg)
-      CALL rgetarg(numopt,arg)
+      CALL getarg(numopt,arg)
       IF(Lfatal)RETURN
       DO WHILE (arg(1:1).ne.' ')
        IF(arg(1:1).eq.'-')THEN
@@ -58,7 +58,7 @@ C-----------------------------------------------------------------------
           Lmeta=T
          END IF
          numopt=numopt+1
-         CALL rgetarg(numopt,Infile)
+         CALL getarg(numopt,Infile)
          IF(Infile(1:1).eq.' '.or.Infile(1:1).eq.'-')THEN
           WRITE(STDERR,1010)' ERROR: An input metafile name must immedia
      &tely follow the -m flag.'
@@ -76,7 +76,7 @@ C-----------------------------------------------------------------------
          END IF
          Ldata=T
          numopt=numopt+1
-         CALL rgetarg(numopt,Dtafil)
+         CALL getarg(numopt,Dtafil)
          IF(Dtafil(1:1).eq.' '.or.Dtafil(1:1).eq.'-')THEN
           WRITE(STDERR,1010)' ERROR: A data metafile name must immediate
      &ly follow the -d flag.'
@@ -86,7 +86,7 @@ C-----------------------------------------------------------------------
         ELSE IF(arg.eq.'-I'.or.arg.eq.'-i')THEN
          gtifil=T
          numopt=numopt+1
-         CALL rgetarg(numopt,Infile)
+         CALL getarg(numopt,Infile)
          IF(Infile(1:1).eq.' '.or.Infile(1:1).eq.'-')THEN
           WRITE(STDERR,1010)' ERROR: An input spec file name must immedi
      &ately follow the -i flag.'
@@ -96,7 +96,7 @@ C-----------------------------------------------------------------------
         ELSE IF(arg.eq.'-O'.or.arg.eq.'-o')THEN
          gtofil=T
          numopt=numopt+1
-         CALL rgetarg(numopt,Cursrs)
+         CALL getarg(numopt,Cursrs)
          IF(Cursrs(1:1).eq.' '.or.Cursrs(1:1).eq.'-')THEN
           WRITE(STDERR,1010)' ERROR: An output file name must immediatel
      &y follow the -o flag.'
@@ -106,7 +106,7 @@ C-----------------------------------------------------------------------
         ELSE IF(arg.eq.'-G'.or.arg.eq.'-g')THEN
          Lgraf=T
          numopt=numopt+1
-         CALL rgetarg(numopt,Grfdir)
+         CALL getarg(numopt,Grfdir)
          IF(Grfdir(1:1).eq.' '.or.Grfdir(1:1).eq.'-')THEN
           WRITE(STDERR,1010)' ERROR: A graphics file directory name must
      & immediately follow the -g flag.'
@@ -164,7 +164,7 @@ C-----------------------------------------------------------------------
        END IF
 C-----------------------------------------------------------------------
        numopt=numopt+1
-       CALL rgetarg(numopt,arg)
+       CALL getarg(numopt,arg)
       END DO
 C-----------------------------------------------------------------------
 c     If compositing option is selected, check to see if metafile input 

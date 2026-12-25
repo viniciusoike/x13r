@@ -1,5 +1,4 @@
 PKG_FFLAGS = -std=legacy -fallow-argument-mismatch -w
-PKG_LIBS = $(FLIBS)
 
 # X-13 makes discrete choices (transform, ARIMA model, outliers) that can
 # flip with small floating-point differences, so results depend on the
@@ -7,3 +6,17 @@ PKG_LIBS = $(FLIBS)
 # even when the build environment asks for something else, such as the -O0
 # that devtools::load_all() uses. The appended flag comes last, so it wins.
 %.o: FFLAGS += -O2
+
+# The Fortran goes into the program x13as, which install.libs.R copies to the
+# package's bin directory. The shared library only starts the program, so it
+# does not need the Fortran libraries that R adds for a package with Fortran.
+OBJECTS = x13r_init.o
+override SHLIB_LIBADD =
+X13_OBJECTS = $(patsubst %.f,%.o,$(wildcard *.f))
+
+all: $(SHLIB) x13as
+
+# A static Fortran runtime starts faster, but some systems do not have one.
+x13as: $(X13_OBJECTS)
+	$(FC) -static-libgfortran -static-libgcc -static-libquadmath \
+	  -o $@ $(X13_OBJECTS) || $(FC) -o $@ $(X13_OBJECTS)

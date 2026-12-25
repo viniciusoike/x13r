@@ -32,7 +32,7 @@ cfame
 cfame      parameter(ALLFIL=-1,STDERR=6,STDIN=5,STDOUT=6,PFILE=200,
 cfame     &          PSRS=500)
 cdos
-      parameter(ALLFIL=-1,STDIN=5,STDOUT=90,PFILE=10,PSRS=10000)
+      parameter(ALLFIL=-1,STDIN=5,STDOUT=6,PFILE=10,PSRS=10000)
 C
 C COMMON variables
 C
