@@ -1,6 +1,14 @@
 PKG_FFLAGS = -std=legacy -fallow-argument-mismatch -w
 PKG_LIBS = $(FLIBS)
 
+# X-13 has routines with the same names as BLAS and LAPACK ones, such as DDOT
+# and SECOND, and LAPACK's SECOND does something else. On Linux, a shared
+# library calls the copy that the process loaded first, which is the one R
+# uses. -Bsymbolic makes X-13 call its own.
+ifeq ($(shell uname -s),Linux)
+PKG_LIBS += -Wl,-Bsymbolic
+endif
+
 # X-13 makes discrete choices (transform, ARIMA model, outliers) that can
 # flip with small floating-point differences, so results depend on the
 # optimization level. Build the Fortran at -O2, like the Census makefile,
