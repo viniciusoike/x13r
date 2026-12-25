@@ -9,11 +9,12 @@
 #' global state, so concurrent runs in one process are unsafe.
 #'
 #' @section Errors:
-#' When X-13 fails, `x13_run()` raises an error of class `x13r_error` that
-#' lists the `ERROR` lines from `<spec>.err`. A `spec` or flag longer than 500
-#' bytes raises an error of class `x13r_path_too_long`, which inherits from
-#' `x13r_error`, before X-13 starts. A few internal X-13 failures still end
-#' the R session.
+#' When X-13 fails, `x13_run()` raises an error of class `x13r_error`. The
+#' message includes the `ERROR` lines from `<spec>.err` when X-13 writes that
+#' file. X-13 prints some errors, such as an unknown flag, only to stdout. A
+#' `spec` or flag longer than 500 bytes raises an error of class
+#' `x13r_path_too_long`, which inherits from `x13r_error`, before X-13 starts.
+#' A few internal X-13 failures still end the R session.
 #'
 #' @param spec Path to the spec file, without the `.spc` extension. The
 #'   normalized path can have at most 500 bytes.

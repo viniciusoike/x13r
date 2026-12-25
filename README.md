@@ -20,8 +20,8 @@ pak::pak("viniciusoike/x13r")
 
 Building from source requires a C compiler, gfortran, and GNU make. On macOS,
 the Xcode command line tools provide the C compiler and make, and gfortran
-comes from <https://mac.r-project.org/tools/>. On Windows, Rtools provides all
-three.
+comes from <https://mac.r-project.org/tools/>. On x86-64 Windows, Rtools
+provides all three.
 
 ## Example
 
@@ -55,7 +55,8 @@ X-13 also prints its banner and progress messages to the terminal.
 
 ## Limitations
 
-- X-13 adjusts only monthly and quarterly series.
+- X-11 adjusts only monthly and quarterly series. SEATS also accepts some
+  lower frequencies, such as bimonthly and half-yearly series.
 - A few internal X-13 failures, such as a buffer overflow, still end the R
   session.
 - X-13 keeps global state, so run one series at a time in each R process.

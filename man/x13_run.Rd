@@ -29,11 +29,12 @@ global state, so concurrent runs in one process are unsafe.
 }
 \section{Errors}{
 
-When X-13 fails, \code{x13_run()} raises an error of class \code{x13r_error} that
-lists the \code{ERROR} lines from \verb{<spec>.err}. A \code{spec} or flag longer than 500
-bytes raises an error of class \code{x13r_path_too_long}, which inherits from
-\code{x13r_error}, before X-13 starts. A few internal X-13 failures still end
-the R session.
+When X-13 fails, \code{x13_run()} raises an error of class \code{x13r_error}. The
+message includes the \code{ERROR} lines from \verb{<spec>.err} when X-13 writes that
+file. X-13 prints some errors, such as an unknown flag, only to stdout. A
+\code{spec} or flag longer than 500 bytes raises an error of class
+\code{x13r_path_too_long}, which inherits from \code{x13r_error}, before X-13 starts.
+A few internal X-13 failures still end the R session.
 }
 
 \keyword{internal}

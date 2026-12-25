@@ -77,8 +77,9 @@ time.
 
 ## Out of scope
 
-X-13 adjusts only monthly and quarterly series. Daily data, such as the
-`metrosp` station entries, needs a different method, for example MSTL or
+X-11 adjusts only monthly and quarterly series, and SEATS also accepts some
+lower frequencies. Neither handles daily data. Daily series, such as the
+`metrosp` station entries, need a different method, for example MSTL or
 `rjd3highfreq`.
 
 The package uses the Census ASCII source. seasonal uses the HTML build, which
