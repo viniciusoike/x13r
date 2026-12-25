@@ -1,7 +1,7 @@
 x13r contains two kinds of code under different terms.
 
 The X-13ARIMA-SEATS Fortran source in src/ comes from the U.S. Census Bureau
-(Version 1.1, Build 61). The X-13ARIMA-SEATS manual carries the following
+(Version 1.1, Build 62). The X-13ARIMA-SEATS manual carries the following
 statement:
 
   License Information and Disclaimer (June 12, 2023):

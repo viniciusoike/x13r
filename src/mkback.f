@@ -1,4 +1,7 @@
-C     Last change:  BCM  29 Sep 97   10:13 am
+C     Last change: June, 2024 to fix the issue, if the output directory
+C     is the same as graphic directory, it won't open the file and
+C     rewrite the file
+C     previous change:  BCM  29 Sep 97   10:13 am
       SUBROUTINE mkback(Trnsrs,Priadj,Bcst,Ubcst,Pos2,Outdec,Lgraf)
       IMPLICIT NONE
 c     ------------------------------------------------------------------
@@ -137,7 +140,7 @@ c-----------------------------------------------------------------------
          WRITE(fh,1030)'------',TABCHR,dash(1:Svsize),TABCHR,
      &                 dash(1:Svsize)
         END IF
-        IF(Lgraf.and.ltrns)THEN
+        IF(Lgraf.and.ltrns.and.(fh.ne.fh2))THEN
          WRITE(fh2,1030)'date',TABCHR,'backcast',TABCHR,
      &                          'standarderror'
          WRITE(fh2,1030)'------',TABCHR,dash(1:Svsize),TABCHR,
@@ -184,14 +187,15 @@ c     ------------------------------------------------------------------
          CALL dtoc(fcstse(Nbcst-i+1),outstr,npos)
          IF(Lfatal)RETURN
          IF(Savtab(LFORTB))WRITE(fh,1030)outstr(1:npos-1)
-         IF(Lgraf.and.ltrns)WRITE(fh2,1030)outstr(1:npos-1)
+         IF(Lgraf.and.ltrns.and.(fh.ne.fh2))
+     &     WRITE(fh2,1030)outstr(1:npos-1)
         END IF
        END DO
 c     ------------------------------------------------------------------
        IF(Prttab(LFORTB))
      &    WRITE(Mt1,1040)('-',i=1,mxdtcr+BTWNCL+INCOL+2*clwdth+1)
        IF(Savtab(LFORTS).and.locok)CALL fclose(fh)
-       IF(Lgraf.and.ltrns.and.locok)CALL fclose(fh2)
+       IF(Lgraf.and.ltrns.and.locok.and.(fh.ne.fh2))CALL fclose(fh2)
       END IF
 c-----------------------------------------------------------------------
       IF(Prttab(LFORBC).or.Savtab(LFORBC).or.Lgraf)THEN
@@ -341,7 +345,7 @@ c     ------------------------------------------------------------------
         WRITE(fh,1030)'------',TABCHR,dash(1:Svsize),TABCHR,
      &                dash(1:Svsize),TABCHR,dash(1:Svsize)
        END IF
-       IF(Lgraf)THEN
+       IF(Lgraf.and.(fh.ne.fh2))THEN
         WRITE(fh2,1030)'date',TABCHR,'backcast',TABCHR,'lowerci',TABCHR,
      &                 'upperci'
         WRITE(fh2,1030)'------',TABCHR,dash(1:Svsize),TABCHR,
@@ -373,7 +377,7 @@ c     ------------------------------------------------------------------
          CALL dtoc(uprci(i),outstr,npos)
          IF(Lfatal)RETURN
          IF(Savtab(LFORBC))WRITE(fh,1030)outstr(1:npos-1)
-         IF(Lgraf)WRITE(fh2,1030)outstr(1:npos-1)
+         IF(Lgraf.and.(fh.ne.fh2))WRITE(fh2,1030)outstr(1:npos-1)
         END IF
 c     ------------------------------------------------------------------
        END DO
@@ -382,7 +386,7 @@ c     ------------------------------------------------------------------
      &    WRITE(Mt1,1040)('-',i=1,mxdtcr+BTWNCL-INCOL+3*(INCOL+clwdth))
 c     ------------------------------------------------------------------
        IF(Savtab(LFORBC).and.locok)CALL fclose(fh)
-       IF(Lgraf.and.locok)CALL fclose(fh2)
+       IF(Lgraf.and.locok.and.(fh.ne.fh2))CALL fclose(fh2)
 c     ------------------------------------------------------------------
       END IF
 c-----------------------------------------------------------------------

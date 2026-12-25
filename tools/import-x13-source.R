@@ -17,7 +17,7 @@
 # replaces the vendored files in src/ only after every step succeeds, so a
 # failed import leaves src/ untouched.
 
-x13_build <- "v1-1-b61"
+x13_build <- "v1-1-b62"
 x13_url <- paste0(
   "https://www2.census.gov/software/x-13arima-seats/x13as/unix-linux/",
   "program-archives/x13as_asciisrc-", x13_build, ".tar.gz"
@@ -33,26 +33,38 @@ tarball <- file.path(download_dir, "x13as.tar.gz")
 utils::download.file(x13_url, tarball, mode = "wb", quiet = TRUE)
 utils::untar(tarball, exdir = download_dir)
 
+# Some builds unpack into a subfolder, so locate the source by its makefile.
+makefile_path <- list.files(
+  download_dir,
+  pattern = "^makefile\\.gf$",
+  recursive = TRUE,
+  full.names = TRUE
+)
+if (length(makefile_path) != 1) {
+  cli::cli_abort("Expected one {.file makefile.gf} in the archive, found {length(makefile_path)}.")
+}
+census_dir <- dirname(makefile_path)
+
 # List the files the Census makefile builds -----------------------------------
 
-makefile <- readLines(file.path(download_dir, "makefile.gf"), warn = FALSE)
+makefile <- readLines(makefile_path, warn = FALSE)
 objs_start <- grep("^OBJS", makefile)
 objs_end <- grep("^SRCS", makefile) - 1
 objects <- unlist(strsplit(makefile[objs_start:objs_end], "[[:space:]\\\\=]+"))
 objects <- grep("\\.o$", objects, value = TRUE)
 fortran_files <- sub("\\.o$", ".f", objects)
 
-missing <- fortran_files[!file.exists(file.path(download_dir, fortran_files))]
+missing <- fortran_files[!file.exists(file.path(census_dir, fortran_files))]
 if (length(missing) > 0) {
   cli::cli_abort("The Census makefile lists sources missing from the archive: {.file {missing}}.")
 }
 
-include_files <- list.files(download_dir, pattern = "\\.(i|cmn|prm|var)$")
+include_files <- list.files(census_dir, pattern = "\\.(i|cmn|prm|var)$")
 
 # Stage the source ------------------------------------------------------------
 
 stage_dir <- withr::local_tempdir()
-copied <- file.copy(file.path(download_dir, c(fortran_files, include_files)), stage_dir)
+copied <- file.copy(file.path(census_dir, c(fortran_files, include_files)), stage_dir)
 
 if (!all(copied)) {
   cli::cli_abort("Failed to stage {sum(!copied)} file{?s}.")
@@ -143,7 +155,8 @@ old_files <- old_files[!grepl("^x13r_", basename(old_files))]
 file.remove(old_files)
 
 staged <- list.files(stage_dir, full.names = TRUE)
-if (!all(file.copy(staged, src_dir))) {
+# The file modes in the archive vary by build, so do not copy them.
+if (!all(file.copy(staged, src_dir, copy.mode = FALSE))) {
   cli::cli_abort("Failed to copy the staged source into {.path {src_dir}}.")
 }
 

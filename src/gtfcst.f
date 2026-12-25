@@ -1,6 +1,8 @@
-C     Last change:  BCM  28 Jan 98    3:29 pm
+C     Last Change: June 2024, add appendfcst, appendbcst in forecast
+C     previous change:  BCM  28 Jan 98    3:29 pm
 c      SUBROUTINE gtfcst(Sp,Fctdrp,Nfcst,Nbcst,Ciprob,Inptok)
-      SUBROUTINE gtfcst(Fctdrp,Nfcst,Nbcst,Ciprob,Lognrm,Inptok)
+      SUBROUTINE gtfcst(Fctdrp,Nfcst,Nbcst,Ciprob,Lognrm,Lfestd,Lfcst,
+     &Lbestd,Lbcst,Inptok)
 c     ------------------------------------------------------------------
       IMPLICIT NONE
       INCLUDE 'lex.i'
@@ -12,7 +14,7 @@ c-----------------------------------------------------------------------
       LOGICAL T,F
       PARAMETER(T=.true.,F=.false.)
 c     ------------------------------------------------------------------
-      LOGICAL argok,Lognrm,Inptok
+      LOGICAL argok,Lognrm,Lfestd,Lfcst,Lbestd,Lbcst,Inptok
 c      INTEGER Fctdrp,nelt,Nbcst,Nfcst,Sp,ivec
       INTEGER Fctdrp,nelt,Nbcst,Nfcst,ivec
       DOUBLE PRECISION Ciprob,dvec
@@ -30,15 +32,15 @@ c-----------------------------------------------------------------------
 c     Argument dictionary was made with the following command
 c ../../dictionary/strary < ../../dictionary/forecast.dic
 c-----------------------------------------------------------------------
-      CHARACTER ARGDIC*50
+      CHARACTER ARGDIC*70
       INTEGER arglog,argidx,argptr,PARG
-      PARAMETER(PARG=7)
+      PARAMETER(PARG=9)
       DIMENSION argptr(0:PARG),arglog(2,PARG)
       PARAMETER(ARGDIC='excludemaxleadprobabilityprintsavemaxbacklognorm
-     &al')
+     &alappendfcstappendbcst')
 c-----------------------------------------------------------------------
       DATA ysnptr/1,4,6/
-      DATA argptr/1,8,15,26,31,35,42,51/
+      DATA argptr/1,8,15,26,31,35,42,51,61,71/
 c-----------------------------------------------------------------------
 c     Default number of forecasts by specifying the forecast spec.
 c-----------------------------------------------------------------------
@@ -50,14 +52,14 @@ c-----------------------------------------------------------------------
       DO WHILE (T)
        IF(gtarg(ARGDIC,argptr,PARG,argidx,arglog,Inptok))THEN
         IF(Lfatal)RETURN
-        GO TO(10,20,30,40,50,60,70),argidx
+        GO TO(10,20,30,40,50,60,70,80,90),argidx
 c-----------------------------------------------------------------------
 c     Drop data in the forecast origin
 c-----------------------------------------------------------------------
    10   CALL getivc(LPAREN,T,1,ivec,nelt,argok,Inptok)
         IF(Lfatal)RETURN
         Fctdrp=ivec(1)
-        GO TO 80
+        GO TO 100
 c-----------------------------------------------------------------------
 c     Nfcst of forecasts
 c-----------------------------------------------------------------------
@@ -71,7 +73,7 @@ c-----------------------------------------------------------------------
           Nfcst=ivec(1)
          END IF
         END IF
-        GO TO 80
+        GO TO 100
 c-----------------------------------------------------------------------
 c     Width of the confidense intervals in standard errors
 c-----------------------------------------------------------------------
@@ -86,17 +88,17 @@ c-----------------------------------------------------------------------
           Ciprob=dvec(1)
          END IF
         END IF
-        GO TO 80
+        GO TO 100
 c-----------------------------------------------------------------------
 c     Print argument
 c-----------------------------------------------------------------------
    40   CALL getprt(LSPFOR,NSPFOR,Inptok)
-        GO TO 80
+        GO TO 100
 c-----------------------------------------------------------------------
 c     Save argument
 c-----------------------------------------------------------------------
    50   CALL getsav(LSPFOR,NSPFOR,Inptok)
-        GO TO 80
+        GO TO 100
 c-----------------------------------------------------------------------
 c     backcasts argument
 c-----------------------------------------------------------------------
@@ -107,7 +109,7 @@ c-----------------------------------------------------------------------
          CALL inpter(PERROR,Errpos,'Too many backcasts specified')
          Inptok=F
         END IF
-        GO TO 80
+        GO TO 100
 c-----------------------------------------------------------------------
 c     lognormal argument
 c-----------------------------------------------------------------------
@@ -116,11 +118,31 @@ c-----------------------------------------------------------------------
      &              ivec,nelt,argok,Inptok)
         IF(Lfatal)RETURN
         IF(argok.and.nelt.gt.0)Lognrm=ivec(1).eq.1
-        GO TO 80
+        GO TO 100
+c-----------------------------------------------------------------------
+c     appendfcst argument
+c-----------------------------------------------------------------------
+   80   CALL gtdcvc(LPAREN,T,1,YSNDIC,ysnptr,PYSN,
+     &       'Available options for appending forecasts are yes or no.',
+     &              ivec,nelt,argok,Inptok)
+        IF(Lfatal)RETURN
+        IF(argok.and.nelt.gt.0)Lfcst=ivec(1).eq.1
+        Lfestd = T
+        GO TO 100
+c-----------------------------------------------------------------------
+c     appendbcst argument
+c-----------------------------------------------------------------------
+   90   CALL gtdcvc(LPAREN,T,1,YSNDIC,ysnptr,PYSN,
+     &       'Available options for appending backcasts are yes or no.',
+     &              ivec,nelt,argok,Inptok)
+        IF(Lfatal)RETURN
+        IF(argok.and.nelt.gt.0)Lbcst=ivec(1).eq.1
+        Lbestd = T
+        GO TO 100
        END IF
 c     -----------------------------------------------------------------
        RETURN
-   80  CONTINUE
+  100  CONTINUE
       END DO
 c     -----------------------------------------------------------------
       END

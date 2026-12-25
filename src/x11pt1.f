@@ -1,5 +1,6 @@
-C     Last change:  BCM  15 Apr 2005   11:46 am
-      SUBROUTINE x11pt1(Lmodel,Lgraf,Lgrfxr)
+C     Last change:  June,2024 pass c flag only print table A1
+C     previous change:  BCM  15 Apr 2005   11:46 am
+      SUBROUTINE x11pt1(Lmodel,Lgraf,Lgrfxr,Lcomp)
       IMPLICIT NONE
 c-----------------------------------------------------------------------
 c     This subroutine performs pre-adjustments for holiday, prior
@@ -46,7 +47,7 @@ c-----------------------------------------------------------------------
       LOGICAL Lmodel,aorb1,Lgraf,mvind,Lgrfxr
       DIMENSION dvec(1),std(PLEN),mvind(PLEN)
 c-----------------------------------------------------------------------
-      LOGICAL dpeq
+      LOGICAL dpeq,Lcomp
       EXTERNAL dpeq
 c-----------------------------------------------------------------------
       IF(Muladd.eq.2)Muladd=0
@@ -120,6 +121,11 @@ c-----------------------------------------------------------------------
      &   aorb1)
      &   CALL x11plt(Series,Series,Pos1ob,Posfob,fplt,0,0,6,1)
       IF(Lfatal)RETURN
+c-----------------------------------------------------------------------
+C --- if there is c flag and not composite series, ignore the rest
+c---- just print the A1 table 6/24
+c-----------------------------------------------------------------------
+      IF (Lcomp.and.Iagr.ne.3)RETURN
 c-----------------------------------------------------------------------
 c     Print series with constant added (added by BCM - July 2005)
 c-----------------------------------------------------------------------

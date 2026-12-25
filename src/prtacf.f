@@ -1,4 +1,7 @@
-C     Last change:  BCM   9 Dec 1998    9:08 am
+C     Last change: June, 2024 to fix the issue, if the output directory
+C     is the same as graphic directory, it won't open the file and
+C     rewrite the file
+C     previous change:  BCM   9 Dec 1998    9:08 am
       SUBROUTINE prtacf(Inspc,Nefobs,A,Na,Mxlag,Lgraf,Ldiag,Ndf,Nsdf)
       IMPLICIT NONE
 c-----------------------------------------------------------------------
@@ -101,9 +104,13 @@ c     ------------------------------------------------------------------
           RETURN
          END IF
         END IF
-        CALL savacf(Fhacfg,iacf,smpac,seacf,Mxlag,Ndf,Nsdf)
-        IF(Lfatal)RETURN
-        IF(Ndf.eq.NOTSET.and.Nsdf.eq.NOTSET)CALL fclose(Fhacfg)
+c      if the save outfile file is the same as graph output file,
+c      do not need to write to the same one again
+        IF (Fhacfg.ne.Fhacf) then
+          CALL savacf(Fhacfg,iacf,smpac,seacf,Mxlag,Ndf,Nsdf)
+          IF(Lfatal)RETURN
+          IF(Ndf.eq.NOTSET.and.Nsdf.eq.NOTSET)CALL fclose(Fhacfg)
+        END IF
        END IF
 c     ------------------------------------------------------------------
        IF(Prttab(iacp))THEN
@@ -136,9 +143,13 @@ c     ------------------------------------------------------------------
           RETURN
          END IF
         END IF
-        CALL savacf(Fhpcfg,ipcf,smpac,seacf,Mxlag,Ndf,Nsdf)
-        IF(Lfatal)RETURN
-        IF(Ndf.eq.NOTSET.and.Nsdf.eq.NOTSET)CALL fclose(Fhpcfg)
+c      if the save outfile file is the same as graph output file,
+c      do not need to write to the same one again
+        IF (Fhpcfg.ne.Fhpcf) THEN
+          CALL savacf(Fhpcfg,ipcf,smpac,seacf,Mxlag,Ndf,Nsdf)
+          IF(Lfatal)RETURN
+          IF(Ndf.eq.NOTSET.and.Nsdf.eq.NOTSET)CALL fclose(Fhpcfg)
+        END IF
        END IF
 c     ------------------------------------------------------------------
        IF(Prttab(ipcp))THEN

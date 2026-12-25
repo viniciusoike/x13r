@@ -1,4 +1,7 @@
-C     Last change:  SRD  19 Nov 99    7:01 am 
+C     Last change: June, 2024 to fix the issue, if the output directory
+C     is the same as graphic directory, it won't open the file and
+C     rewrite the file
+C     previous change:  SRD  19 Nov 99    7:01 am
       SUBROUTINE prtmdl(Lestim,Lprtes,Prtse,Lsaves,Lgraf,Ldiag,Lprtcm,
      &                  Lsavcm,Prtch2,Tlsrun,Prtvar,Prttls,Lpritr)
 c-----------------------------------------------------------------------
@@ -270,8 +273,8 @@ c-----------------------------------------------------------------------
 c-----------------------------------------------------------------------
        IF(Lsaves)WRITE(fh1,1050)TABCHR,TABCHR,TABCHR,TABCHR,TABCHR,
      &                          TABCHR,TABCHR,TABCHR
-       IF(Lgraf)WRITE(fh2,1050)TABCHR,TABCHR,TABCHR,TABCHR,TABCHR,
-     &                         TABCHR,TABCHR,TABCHR
+       IF(Lgraf.and.(fh1.ne.fh2))WRITE(fh2,1050)TABCHR,TABCHR,TABCHR,
+     &                         TABCHR,TABCHR,TABCHR,TABCHR,TABCHR
  1050  FORMAT('$regression:',/,'$regression$estimates:',/,'group',a,
      &        'variable',a,'estimate',a,'standard error',a,
      &        'fixed',/,'-----',a,'--------',a,'-----------',a,
@@ -432,7 +435,7 @@ c-----------------------------------------------------------------------
           END IF
          END IF
 c-----------------------------------------------------------------------
-         IF(Lgraf)THEN
+         IF(Lgraf.and.(fh1.ne.fh2))THEN
           IF((.not.Regfx(icol)).and.lprtrs)THEN
            WRITE(fh2,1080)grpstr(1:ngrpcr),TABCHR,colstr(1:ncolcr),
      &                    TABCHR,B(icol),TABCHR,seb,TABCHR,cfix
@@ -802,9 +805,9 @@ c-----------------------------------------------------------------------
          IF(Lsaves)WRITE(fh1,1180)TABCHR,TABCHR,TABCHR,TABCHR,TABCHR,
      &                            TABCHR,TABCHR,TABCHR,TABCHR,TABCHR,
      &                            TABCHR,TABCHR
-         IF(Lgraf)WRITE(fh2,1180)TABCHR,TABCHR,TABCHR,TABCHR,TABCHR,
+         IF(Lgraf.and.(fh1.ne.fh2))WRITE(fh2,1180)TABCHR,TABCHR,TABCHR,
      &                           TABCHR,TABCHR,TABCHR,TABCHR,TABCHR,
-     &                           TABCHR,TABCHR
+     &                           TABCHR,TABCHR,TABCHR,TABCHR
  1180    FORMAT('$arima:',/,'$arima$estimates:',/,'operator',a,'factor',
      &          a,'period',a,'lag',a,'estimate',a,'standard error',a,
      &          'fixed',/,'--------',a,'------',a,'------',a,'---',a,
@@ -813,8 +816,9 @@ c-----------------------------------------------------------------------
         ELSE
          IF(Lsaves)WRITE(fh1,1190)TABCHR,TABCHR,TABCHR,TABCHR,TABCHR,
      &                            TABCHR,TABCHR,TABCHR,TABCHR,TABCHR
-         IF(Lgraf)WRITE(fh2,1190)TABCHR,TABCHR,TABCHR,TABCHR,TABCHR,
-     &                           TABCHR,TABCHR,TABCHR,TABCHR,TABCHR
+         IF(Lgraf.and.(fh1.ne.fh2))WRITE(fh2,1190)TABCHR,TABCHR,TABCHR,
+     &                           TABCHR,TABCHR,TABCHR,TABCHR,TABCHR,
+     &                           TABCHR,TABCHR
  1190    FORMAT('$arima:',/,'$arima$estimates:',/,'operator',a,'factor',
      &          a,'period',a,'lag',a,'estimate',a,'fixed',/,'--------',
      &          a,'------',a,'------',a,'---',a,'--------',a,'-----')
@@ -885,7 +889,8 @@ c-----------------------------------------------------------------------
      &                               tmpttl(1:spchr-1),TABCHR,
      &                               Oprfac(iopr),TABCHR,Arimal(ilag),
      &                               TABCHR,Arimap(ilag),TABCHR,cfix
-            IF(Lgraf)WRITE(fh2,1250)tmpttl(spchr+1:ntmpcr),TABCHR,
+            IF(Lgraf.and.(fh1.ne.fh2))
+     &                    WRITE(fh2,1250)tmpttl(spchr+1:ntmpcr),TABCHR,
      &                              tmpttl(1:spchr-1),TABCHR,
      &                              Oprfac(iopr),TABCHR,Arimal(ilag),
      &                              TABCHR,Arimap(ilag),TABCHR,cfix
@@ -899,7 +904,7 @@ c-----------------------------------------------------------------------
      &                        tmpttl(1:spchr-1),TABCHR,Oprfac(iopr),
      &                        TABCHR,Arimal(ilag),TABCHR,Arimap(ilag),
      &                        TABCHR,ZERO,TABCHR,cfix
-            IF(Lgraf)
+            IF(Lgraf.and.(fh1.ne.fh2))
      &         WRITE(fh2,1260)tmpttl(spchr+1:ntmpcr),TABCHR,
      &                        tmpttl(1:spchr-1),TABCHR,Oprfac(iopr),
      &                        TABCHR,Arimal(ilag),TABCHR,Arimap(ilag),
@@ -920,7 +925,7 @@ c-----------------------------------------------------------------------
      &                        tmpttl(1:spchr-1),TABCHR,Oprfac(iopr),
      &                        TABCHR,Arimal(ilag),TABCHR,Arimap(ilag),
      &                        TABCHR,searma,TABCHR,cfix
-            IF(Lgraf)
+            IF(Lgraf.and.(fh1.ne.fh2))
      &         WRITE(fh2,1260)tmpttl(spchr+1:ntmpcr),TABCHR,
      &                        tmpttl(1:spchr-1),TABCHR,Oprfac(iopr),
      &                        TABCHR,Arimal(ilag),TABCHR,Arimap(ilag),
@@ -970,7 +975,7 @@ c-----------------------------------------------------------------------
      &     ((.not.Sstran).and.Issap.gt.0))WRITE(fh1,'(1x,a)')'-----'
        END IF                  
       END IF
-      IF(Lgraf)THEN
+      IF(Lgraf.and.(fh1.ne.fh2))THEN
        WRITE(fh2,1280)TABCHR,Var,TABCHR,seinov
        CALL fclose(fh2)
       END IF

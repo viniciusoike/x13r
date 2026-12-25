@@ -1,4 +1,7 @@
-C     Last change:  Jan. 2021,
+C     Last change: June, 2024 to fix the issue, if the output directory
+C     is the same as graphic directory, it won't open the file and
+C     rewrite the file
+C     previous change:  Jan. 2021,
 c change variable name cmdl to cmdls to avoid conflit with common block
 c name cmdl in model.cmn --Mar. 2021
 C     Last change:  BCM  23 Mar 2005    3:38 pm
@@ -887,7 +890,7 @@ c-----------------------------------------------------------------------
          WRITE(fh,1120)'------',TABCHR,'-----------------------',
      &                          TABCHR,'-----------------------'
         END IF
-        IF(Lgraf)THEN
+        IF(Lgraf.and.(fh.ne.fh2))THEN
          WRITE(fh2,1120)'date',TABCHR,'Log_Likelihood',TABCHR,'AICC'
          WRITE(fh2,1120)'------',TABCHR,'-----------------------',
      &                           TABCHR,'-----------------------'
@@ -941,11 +944,11 @@ c-----------------------------------------------------------------------
          CALL dtoc(revaic(Revptr),outstr,ipos)
          IF(Lfatal)RETURN
          IF(Savtab(LREVR7))WRITE(fh,1120)outstr(1:ipos-1)
-         IF(Lgraf)WRITE(fh2,1120)outstr(1:ipos-1)
+         IF(Lgraf.and.(fh.ne.fh2))WRITE(fh2,1120)outstr(1:ipos-1)
         END IF
        END DO
        IF(Savtab(LREVR7))CALL fclose(fh)
-       IF(Lgraf)CALL fclose(fh2)
+       IF(Lgraf.and.(fh.ne.fh2))CALL fclose(fh2)
       END IF
 c-----------------------------------------------------------------------
 c     Print forecast errors

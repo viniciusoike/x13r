@@ -1,4 +1,5 @@
-c     Last Change: 10,2021,pass additional paramter to seatpr, x11pt3,
+C     Last change:  June,2024 pass c flag to xrgdrv and x11pt1
+c     previous Change: 10,2021,pass additional paramter to seatpr, x11pt3,
 c     x11pt4 because there is new argument trendtc in regression
 C     previous change:  BCM  23 Mar 2005    3:41 pm
       SUBROUTINE x11ari(Lmodel,Lx11,X11agr,Lseats,Lcomp,Issap,Irev,
@@ -91,15 +92,24 @@ c-----------------------------------------------------------------------
        Axhol=F
        IF(Issap.lt.2.or.Irev.lt.4)Kh2=Khol
        IF(Ixreg.eq.2.or.Khol.eq.1)THEN
-        CALL xrgdrv(Lmodel,Lx11,Kh2,Lgraf)
+c-----------------------------------------------------------------------
+C --- pass Lcomp for c flag 6/24
+c-----------------------------------------------------------------------
+        CALL xrgdrv(Lmodel,Lx11,Kh2,Lgraf,Lcomp)
         IF(Lfatal)RETURN
        END IF
       END IF
 c-----------------------------------------------------------------------
 C --- PRIOR ADJUSTMENTS.
+c---- pass Lcomp to x11pt1 just print table A1 for c flag 6/24
 c-----------------------------------------------------------------------
-      CALL x11pt1(Lmodel,Lgraf,Lgraf)
+      CALL x11pt1(Lmodel,Lgraf,Lgraf,Lcomp)
       IF(Lfatal)RETURN
+c-----------------------------------------------------------------------
+C --- if there is c flag and not composite series, ignore the rest
+c---- just print the A1 table 6/24
+c-----------------------------------------------------------------------
+      IF (Lcomp.and.Iagr.ne.3)RETURN
 c-----------------------------------------------------------------------
 c --- REG-ARIMA MODELLING.
 c-----------------------------------------------------------------------

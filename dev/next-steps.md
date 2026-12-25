@@ -4,7 +4,7 @@ Internal working notes. Last updated 2026-12-25.
 
 ## Where the package stands
 
-x13r compiles the Census X-13ARIMA-SEATS source (Version 1.1, Build 61) and
+x13r compiles the Census X-13ARIMA-SEATS source (Version 1.1, Build 62) and
 runs it in-process through `x13_run()`. `tools/import-x13-source.R` downloads
 the source and applies three patches: `aaamain.f` turns the main program into
 the subroutine `x13main(Ifail)`, `getxop.f` reads its arguments from R, and
@@ -41,15 +41,9 @@ time.
   `polynom.o`) in compiled code, non-portable `PKG_FFLAGS`, non-standard
   file extensions in `src/`, and a clang header warning from the local
   toolchain.
-- The Census Bureau has released Build 62, and the package still vendors
-  Build 61. Build 62 changes 22 source files, mainly to add `appendfcst`
-  and `appendbcst` to the forecast spec and to fix graphics output files.
-  In a trial import all patches applied, and the s11 tables of the three
-  fixtures stayed byte-identical. The import script needs one change first,
-  because the Build 62 archive nests its files in a subfolder.
-- Local builds on this Mac need `R_MAKEVARS_USER` pointing at Homebrew
-  gfortran, because R expects CRAN's gfortran at `/opt/gfortran`. Installing
-  the CRAN toolchain from <https://mac.r-project.org/tools/> removes the need.
+- The fixtures come from seasonal with x13binary, which still runs Build 61.
+  The s11 tables are byte-identical under Build 62, but a later x13binary
+  or Census build could differ.
 
 ## Next steps, in order
 

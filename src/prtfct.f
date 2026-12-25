@@ -1,4 +1,7 @@
-C     Last change:  BCM  25 Nov 1998   12:42 pm
+C     Last change: June, 2024 to fix the issue, if the output directory
+C     is the same as graphic directory, it won't open the file and
+C     rewrite the file
+C     previous change:  BCM  25 Nov 1998   12:42 pm
 **==prtfct.f    processed by SPAG 4.03F  at 10:36 on 16 Nov 1994
       SUBROUTINE prtfct(Nobspf,Nrxy,Fcntyp,Lam,Lognrm,Fctdrp,Nfcst,
      &                  Ciprob,Fcstx,Untfct,Outdec,Pos2,Lgraf,Svdiag,
@@ -165,7 +168,7 @@ c     ------------------------------------------------------------------
          WRITE(fh,1030)'------',TABCHR,dash(1:Svsize),TABCHR,
      &                 dash(1:Svsize)
         END IF
-        IF(Lgraf.and.ltrns)THEN
+        IF(Lgraf.and.ltrns.and.(fh.ne.fh2))THEN
          WRITE(fh2,1030)'date',TABCHR,'forecast',TABCHR,
      &                          'standarderror'
          WRITE(fh2,1030)'------',TABCHR,dash(1:Svsize),TABCHR,
@@ -218,7 +221,8 @@ c     ------------------------------------------------------------------
           CALL dtoc(fcstse(i),outstr,npos)
           IF(Lfatal)RETURN
           IF(Savtab(LFORTS))WRITE(fh,1030)outstr(1:npos-1)
-          IF(Lgraf.and.ltrns)WRITE(fh2,1030)outstr(1:npos-1)
+          IF(Lgraf.and.ltrns.and.(fh.ne.fh2))
+     &      WRITE(fh2,1030)outstr(1:npos-1)
          END IF
         END DO
 c     ------------------------------------------------------------------
@@ -277,7 +281,8 @@ c     ------------------------------------------------------------------
           CALL dtoc(fcstse(i),outstr,npos)
           IF(Lfatal)RETURN
           IF(Savtab(LFORTS))WRITE(fh,1030)outstr(1:npos-1)
-          IF(Lgraf.and.ltrns)WRITE(fh2,1030)outstr(1:npos-1)
+          IF(Lgraf.and.ltrns.and.(fh.ne.fh2))
+     &      WRITE(fh2,1030)outstr(1:npos-1)
          END IF
 c     ------------------------------------------------------------------
         END DO
@@ -308,7 +313,8 @@ c     ------------------------------------------------------------------
            CALL dtoc(fcstse(i),outstr,npos)
            IF(Lfatal)RETURN
            IF(Savtab(LFORTS))WRITE(fh,1030)outstr(1:npos-1)
-           IF(Lgraf.and.ltrns)WRITE(fh2,1030)outstr(1:npos-1)
+           IF(Lgraf.and.ltrns.and.(fh.ne.fh2))
+     &       WRITE(fh2,1030)outstr(1:npos-1)
           END IF
 c     ------------------------------------------------------------------
          END DO
@@ -318,7 +324,7 @@ c     ------------------------------------------------------------------
      &     WRITE(Mt1,1040)('-',i=1,mxdtcr+BTWNCL+4*INCOL+4*clwdth+8)
        END IF
        IF(Savtab(LFORTS).and.locok)CALL fclose(fh)
-       IF(Lgraf.and.ltrns.and.locok)CALL fclose(fh2)
+       IF(Lgraf.and.ltrns.and.locok.and.(fh.ne.fh2))CALL fclose(fh2)
       END IF
 c-----------------------------------------------------------------------
 c     Print out or save the contribution of the regression variance to
@@ -561,7 +567,7 @@ c     ------------------------------------------------------------------
         WRITE(fh,1030)'------',TABCHR,dash(1:Svsize),TABCHR,
      &                dash(1:Svsize),TABCHR,dash(1:Svsize)
        END IF
-       IF(Lgraf)THEN
+       IF(Lgraf.and.(fh.ne.fh2))THEN
         WRITE(fh2,1030)'date',TABCHR,'forecast',TABCHR,'lowerci',TABCHR,
      &                 'upperci'
         WRITE(fh2,1030)'------',TABCHR,dash(1:Svsize),TABCHR,
@@ -593,7 +599,7 @@ c     ------------------------------------------------------------------
          CALL dtoc(uprci(i),outstr,npos)
          IF(Lfatal)RETURN
          IF(Savtab(LFOROS))WRITE(fh,1030)outstr(1:npos-1)
-         IF(Lgraf)WRITE(fh2,1030)outstr(1:npos-1)
+         IF(Lgraf.and.(fh.ne.fh2))WRITE(fh2,1030)outstr(1:npos-1)
         END IF
 c     ------------------------------------------------------------------
        END DO
@@ -602,7 +608,7 @@ c     ------------------------------------------------------------------
      &    WRITE(Mt1,1040)('-',i=1,mxdtcr+BTWNCL-INCOL+3*(INCOL+clwdth))
 c     ------------------------------------------------------------------
        IF(Savtab(LFOROS).and.locok)CALL fclose(fh)
-       IF(Lgraf.and.locok)CALL fclose(fh2)
+       IF(Lgraf.and.locok.and.(fh.ne.fh2))CALL fclose(fh2)
       END IF
 C   LINES OF CODE ADDED FOR X-13A-S : 2
       IF(Lseats)CALL copy(fcstse,Nfcst,1,Fctses)

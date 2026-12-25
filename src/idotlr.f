@@ -1,4 +1,7 @@
-C     Last Change: the almost outlier table won't be printed if the
+C     Last change: June, 2024 to fix the issue, if the output directory
+C     is the same as graphic directory, it won't open the file and
+C     rewrite the file
+C     previous Change: the almost outlier table won't be printed if the
 C     header is not specified in the print argument.
 C     previous Change: Mar. 2021, add a logical variable to avoid print
 C     duplicate messages of label 1020
@@ -1189,7 +1192,7 @@ c-----------------------------------------------------------------------
          WRITE(fh,1100)'----',(TABCHR,'-----------------------',
      &                                icol=1,n0)
         END IF
-        IF(Lgraf)THEN
+        IF(Lgraf.and.(fh.ne.fh2))THEN
          WRITE(fh2,1100)'date',(TABCHR,hdrstr(icol)(1:5),icol=1,n0)
          WRITE(fh2,1100)'----',(TABCHR,'-----------------------',
      &                                 icol=1,n0)
@@ -1240,10 +1243,10 @@ c-----------------------------------------------------------------------
          END IF
 c-----------------------------------------------------------------------
          IF(Savtab(LOTLFT))WRITE(fh,1100)savstr(1:ipos-1)
-         IF(Lgraf)WRITE(fh2,1100)savstr(1:ipos-1)
+         IF(Lgraf.and.(fh.ne.fh2))WRITE(fh2,1100)savstr(1:ipos-1)
         END DO
         IF(Savtab(LOTLFT))CALL fclose(fh)
-        IF(Lgraf)CALL fclose(fh2)
+        IF(Lgraf.and.(fh.ne.fh2))CALL fclose(fh2)
        END IF
 c-----------------------------------------------------------------------
 c     Close the outlier iteration save file

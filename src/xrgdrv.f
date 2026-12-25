@@ -1,6 +1,7 @@
-C     Last Change: Oct,2021
+C     Last Change: June, 2024 pass c flag to x11pt1 subroutine
+C     previous Change: Oct,2021
 C     previous change:  BCM  16 Feb 1999    3:47 pm
-      SUBROUTINE xrgdrv(Lmodel,Lx11,Khl2,Lgraf)
+      SUBROUTINE xrgdrv(Lmodel,Lx11,Khl2,Lgraf,Lcomp)
       IMPLICIT NONE
 c-----------------------------------------------------------------------
 c     This subroutine performs an OLS regression on the irregular
@@ -41,7 +42,7 @@ c      INCLUDE 'rev.cmn'
 c-----------------------------------------------------------------------
       CHARACTER ubkttl*(PCOLCR*PUREG)
       DOUBLE PRECISION base,sumf,spr,ubkx
-      LOGICAL Lmodel,Lx11,pktd,lest,Lgraf
+      LOGICAL Lmodel,Lx11,pktd,lest,Lgraf,Lcomp
       INTEGER i,Khl2,next2,nint2,nf2,nb2,pa2,nubk,ubktyp,ubkptr
       DIMENSION spr(PLEN),ubktyp(PUREG),ubkptr(0:PUREG),ubkx(PUSERX)
       EXTERNAL sumf
@@ -160,7 +161,7 @@ c-----------------------------------------------------------------------
 c-----------------------------------------------------------------------
 c     Perform iterations of X-11 to get X-11 Regression
 c-----------------------------------------------------------------------
-      CALL x11pt1(F,F,Lgraf)
+      CALL x11pt1(F,F,Lgraf,Lcomp)
       IF(.not.Lfatal)CALL x11pt2(F,T,F,F,Lgraf)
       IF(.not.Lfatal.and.Khol.eq.1)CALL x11pt3(F,F)
       IF(Lfatal)RETURN

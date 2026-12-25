@@ -16,7 +16,7 @@ c     ------------------------------------------------------------------
      &          Ttlstr*(*),regttl*80
       INTEGER igrp,naddcr,nchr,nttlcr,Grpptr,Ngrptl,Ngrp,ifnreg,n1,
      &        nrgttl
-      DIMENSION Grpptr(0:PGRP),regttl(10),nrgttl(10)
+      DIMENSION Grpptr(0:PGRP),regttl(PB),nrgttl(PB)
 c-----------------------------------------------------------------------
 c     Print the regression part of the model
 c-----------------------------------------------------------------------

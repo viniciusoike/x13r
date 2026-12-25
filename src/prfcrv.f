@@ -1,4 +1,7 @@
-C     Last change:  BCM  16 Feb 1999   11:17 am
+C     Last change: June, 2024 to fix the issue, if the output directory
+C     is the same as graphic directory, it won't open the file and
+C     rewrite the file
+C     previous change:  BCM  16 Feb 1999   11:17 am
 **==prfcrv.f    processed by SPAG 4.03F  at 16:46 on 14 Nov 1994
       SUBROUTINE prfcrv(Orig,Endall,Ny,Lam,Fcntyp,Nptr,Nsvptr,Lgraf,
      &                  Lsumm)
@@ -61,7 +64,8 @@ c-----------------------------------------------------------------------
  1010  FORMAT('(a,',i1,'(a,a,i2.2,a))')
        IF(Savtab(Nptr))WRITE(fh,fctfmt)'date',
      &               (TABCHR,'SumSqFcstError(',Rfctlg(k),')',k=1,Nfctlg)
-       IF(Lgraf)WRITE(fh2,fctfmt)'date',
+c     if the saved output file is the same as graphic output file,ignore
+       IF(Lgraf.and.(fh.ne.fh2))WRITE(fh2,fctfmt)'date',
      &               (TABCHR,'SumSqFcstError(',Rfctlg(k),')',k=1,Nfctlg)
        fctfmt=' '
        WRITE(fctfmt,1020)Nfctlg
@@ -69,7 +73,7 @@ c-----------------------------------------------------------------------
        IF(Savtab(Nptr))
      &    WRITE(fh,fctfmt)'------',
      &                    (TABCHR,'----------------------',k=1,Nfctlg)
-       IF(Lgraf)
+       IF(Lgraf.and.(fh.ne.fh2))
      &    WRITE(fh2,fctfmt)'------',
      &                     (TABCHR,'----------------------',k=1,Nfctlg)
       END IF
@@ -199,7 +203,7 @@ c-----------------------------------------------------------------------
          IF(Lfatal)RETURN
         END DO
         IF(Savtab(Nptr))WRITE(fh,1090)outstr(1:ipos-1)
-        IF(Lgraf)WRITE(fh2,1090)outstr(1:ipos-1)
+        IF(Lgraf.and.(fh.ne.fh2))WRITE(fh2,1090)outstr(1:ipos-1)
        END IF
        IF (i.eq.Endrev) THEN
         IF (Lsumm.gt.0) THEN
@@ -224,7 +228,7 @@ c-----------------------------------------------------------------------
        END IF
       END DO
       IF(Savtab(Nptr))CALL fclose(fh)
-      IF(Lgraf)CALL fclose(fh2)
+      IF(Lgraf.and.(fh.ne.fh2))CALL fclose(fh2)
 c-----------------------------------------------------------------------
 c     If forecast history being saved, open file
 c-----------------------------------------------------------------------
@@ -256,7 +260,7 @@ c-----------------------------------------------------------------------
      &    WRITE(fh,fctfmt)'date',(TABCHR,fctlbl(1:ifctl),Rfctlg(k),
      &                    clslbl(1:iclsl),TABCHR,'FcstError(',
      &                    Rfctlg(k),')',k=1,Nfctlg)
-       IF(Lgraf)
+       IF(Lgraf.and.(fh.ne.fh2))
      &    WRITE(fh2,fctfmt)'date',(TABCHR,fctlbl(1:ifctl),Rfctlg(k),
      &                     clslbl(1:iclsl),TABCHR,'FcstError(',
      &                     Rfctlg(k),')',k=1,Nfctlg)
@@ -266,7 +270,7 @@ c-----------------------------------------------------------------------
        IF(Savtab(Nptr+1))
      &    WRITE(fh,fctfmt)'------',(TABCHR,'----------------------',
      &                    TABCHR,'----------------------',k=1,Nfctlg)
-       IF(Lgraf)
+       IF(Lgraf.and.(fh.ne.fh2))
      &    WRITE(fh2,fctfmt)'------',(TABCHR,'----------------------',
      &                     TABCHR,'----------------------',k=1,Nfctlg)
       END IF
@@ -403,11 +407,11 @@ c-----------------------------------------------------------------------
          END IF
         END IF
         IF(Savtab(Nptr+1))WRITE(fh,1090)outstr(1:ipos-1)
-        IF(Lgraf)WRITE(fh2,1090)outstr(1:ipos-1)
+        IF(Lgraf.and.(fh.ne.fh2))WRITE(fh2,1090)outstr(1:ipos-1)
        END DO
       END IF
       IF(Savtab(Nptr+1))CALL fclose(fh)
-      IF(Lgraf)CALL fclose(fh2)
+      IF(Lgraf.and.(fh.ne.fh2))CALL fclose(fh2)
 c-----------------------------------------------------------------------
       RETURN
 c-----------------------------------------------------------------------

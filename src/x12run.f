@@ -1,4 +1,6 @@
-C     Last change:Mar. 2021 if there is history or sliding spans ,
+c     Last change: June,2024 fix -c flag issue
+c     if there is a c flag and the .spc is not composite, return
+C     previous change:Mar. 2021 if there is history or sliding spans ,
 C     rest Tabtbl,skip _tbs file
 C     Last change:  BCM  23 Mar 2005    3:38 pm
       SUBROUTINE x12run(Isrs,Unopnd,Nopen,Lchkin,Lcomp,Rok,Fok,N1,Nfail,
@@ -186,6 +188,10 @@ c        write(*,*)'  exit x11ari'
         CALL cpu_time(ticks)
         WRITE(Nform,9000) 'ex11ari:',ticks
        END IF
+C-----------------------------------------------------------------------
+c     if there is a c flag and the .spc is not composite, return 6/24
+C-----------------------------------------------------------------------
+       IF (Lcomp.and.Iagr.ne.3) RETURN
 C-----------------------------------------------------------------------
 c       CALL timer(iticks)
 c       WRITE(Ng,*)  '  timer(2) = ', iticks, ' (end of run)'
