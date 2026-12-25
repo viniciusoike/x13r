@@ -1,4 +1,7 @@
-C     Last change:  BCM  16 Feb 1999    3:50 pm
+C     Last change: June, 2024 to fix the issue, if the output directory
+C     is the same as graphic directory, it won't open the file and
+C     rewrite the file
+C     previous change:  BCM  16 Feb 1999    3:50 pm
       SUBROUTINE prtrev(Fin,Cnc,Revspn,Tbltyp,Nptr,Ntargt,Vtargt,Lsumm,
      &                  Lgraf,Lr1y2y)
 c-----------------------------------------------------------------------
@@ -664,7 +667,7 @@ c-----------------------------------------------------------------------
         WRITE(fh,1040)'----',(TABCHR,'-----------------------',
      &                ielt=1,nhdrtl)
        END IF
-       IF(Lgraf)THEN
+       IF(Lgraf.and.(fh.ne.fh2))THEN
         WRITE(fh2,1040)'date',(TABCHR,
      &                 hdrttl(hdrptr(ielt-1):(hdrptr(ielt)-1)),ielt=1,
      &                 nhdrtl)
@@ -702,10 +705,10 @@ c-----------------------------------------------------------------------
          IF(Lfatal)RETURN
         END DO
         IF(Savtab(Nptr+2))WRITE(fh,1040)outstr(1:ipos-1)
-        IF(Lgraf)WRITE(fh2,1040)outstr(1:ipos-1)
+        IF(Lgraf.and.(fh.ne.fh2))WRITE(fh2,1040)outstr(1:ipos-1)
        END DO
        IF(Savtab(Nptr+2))CALL fclose(fh)
-       IF(Lgraf)CALL fclose(fh2)
+       IF(Lgraf.and.(fh.ne.fh2))CALL fclose(fh2)
       END IF
 c-----------------------------------------------------------------------
       RETURN

@@ -1,4 +1,7 @@
-C     Last change:  BCM  16 Feb 1999   11:16 am
+C     Last change: June, 2024 to fix the issue, if the output directory
+C     is the same as graphic directory, it won't open the file and
+C     rewrite the file
+C     previous change:  BCM  16 Feb 1999   11:16 am
       SUBROUTINE idmdl(Dflist,Niddf,Nidsdf,Mxidlg,Lgraf)
       IMPLICIT NONE
 c     ------------------------------------------------------------------
@@ -163,8 +166,8 @@ c     ------------------------------------------------------------------
       IF(Savtab(LSPIDN+LACF))CALL fclose(Fhacf)
       IF(Savtab(LSPIDN+LPCF))CALL fclose(Fhpcf)
       IF(Lgraf)THEN
-       CALL fclose(Fhacfg)
-       CALL fclose(Fhpcfg)
+       if (Fhacf.ne.Fhacfg)CALL fclose(Fhacfg)
+       if (Fhpcf.ne.Fhpcfg)CALL fclose(Fhpcfg)
       END IF
 c     ------------------------------------------------------------------
       RETURN

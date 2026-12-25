@@ -1,4 +1,8 @@
-C     Last change:  BCM   1 Oct 1998   10:56 am
+C     Last change: June,2024 to check if the file is already opened for
+C     Lopen is equal to True, if it is opened, return the opened unit
+C     number, this change is for the issue when output directory is the
+C     same as graphic directory for some arguments
+C     previous change:  BCM   1 Oct 1998   10:56 am
       SUBROUTINE opnfil(Lopen,Lgrfdr,Itbl,Fh,Locok)
       IMPLICIT NONE
 c-----------------------------------------------------------------------
@@ -50,7 +54,11 @@ C     ------------------------------------------------------------------
 C     ------------------------------------------------------------------
       IF(Lopen)THEN
        Fh=NOTSET
-       CALL fopen(fil(1:nchr),fildes(1:ndescr),'UNKNOWN',Fh,Locok)
+c     check if the graph directory is the same as the output directory
+       INQUIRE(FILE=fil(1:nchr),Number=Fh)
+       IF (Fh.eq.-1) THEN
+         CALL fopen(fil(1:nchr),fildes(1:ndescr),'UNKNOWN',Fh,Locok)
+       END IF
 c     ------------------------------------------------------------------
       ELSE
        INQUIRE(FILE=fil(1:nchr),EXIST=lexist)

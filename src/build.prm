@@ -3,5 +3,5 @@ c     Contains text with build number for current working version of
 c     X-12-ARIMA
 c!----------------------------------------------------------------------
       CHARACTER*2 BUILD
-      parameter (BUILD='61')
+      parameter (BUILD='62')
 c!----------------------------------------------------------------------

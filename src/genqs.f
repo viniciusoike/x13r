@@ -602,6 +602,7 @@ c-----------------------------------------------------------------------
        END IF
       END IF
       IF(Lsvlg.and.lqss)THEN
+       CALL wrtdat(Bgspec,Sp,begstr,nchr1)
        IF(Lorig)THEN
         WRITE(Ng,1010)'  QS statistic for seasonality (starting '//
      &                begstr(1:nchr1)//'):'

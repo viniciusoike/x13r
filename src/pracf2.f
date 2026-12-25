@@ -1,4 +1,7 @@
-C     Last Change: Mar. 2021- add the Ljung-Box Q and p-value for the 
+C     Last change: June, 2024 to fix the issue, if the output directory
+C     is the same as graphic directory, it won't open the file and
+C     rewrite the file
+C     previous Change: Mar. 2021- add the Ljung-Box Q and p-value for the
 C     sample ACF of the squared residuals for all seasonal lags to the 
 C     udg file
 C     Last change:  BCM  28 Sep 1998   12:07 pm
@@ -118,11 +121,13 @@ c     ------------------------------------------------------------------
        END IF
        IF(Savtab(iacf))
      &    CALL savacf(fhacf,iacf,smpac,seacf,Mxlag,NOTSET,NOTSET)
-       IF((.not.Lfatal).and.Lgraf)
+c     if the saved output file is the same as the graphic output file,
+c     do not write to the output file again
+       IF((.not.Lfatal).and.Lgraf.and.(fhacf.ne.fhacfg))
      &    CALL savacf(fhacfg,iacf,smpac,seacf,Mxlag,NOTSET,NOTSET)
        IF(Lfatal)RETURN
        IF(Savtab(iacf))CALL fclose(fhacf)
-       IF(Lgraf)CALL fclose(fhacfg)
+       IF(Lgraf.and.(fhacf.ne.fhacfg))CALL fclose(fhacfg)
       END IF
 c     ------------------------------------------------------------------
       IF(Prttab(iacp))THEN

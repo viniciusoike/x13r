@@ -2,7 +2,7 @@
 
 x13r runs the U.S. Census Bureau's
 [X-13ARIMA-SEATS](https://www.census.gov/data/software/x13as.html) seasonal
-adjustment program (Version 1.1, Build 61) inside the R process. The package
+adjustment program (Version 1.1, Build 62) inside the R process. The package
 compiles the Census Fortran source itself, so it needs no external
 executable. When X-13 rejects a spec, its error messages come back as an R
 error.

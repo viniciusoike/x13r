@@ -1,5 +1,10 @@
-c     Last change:Nov,2023,check to see if A spec that requires modeling
-c     was found,but no provision for an ARIMA model was found.
+C     Last change:June,2024,reintialize Ap1, pass additional variable to
+C     gtfcst since adding appendfcst and appendbcst in forecast spec
+C     If there are multiple appendfcst or appendbcst in specs and
+C     appendfcst or appendbcst is explicitly defined in forecast, use
+C     the value(s) in forecast.
+c     previous change:Nov,2023,check to see if A spec that requires
+c     modeling was found,but no provision for an ARIMA model was found.
 C     Last change: Nov,2021, if there is a composite spec, set l1stcomp
 C     True
 c     previous change: Oct, 2021
@@ -89,6 +94,7 @@ c      COMMON /oldopt/ Iwt,Kexopt
       LOGICAL dpeq,getfcn
       INTEGER strinx
       EXTERNAL dpeq,getfcn,strinx
+      LOGICAL Lfestd,Lfcst,Lbestd,Lbcst
 c----------------------------------------------------------------------- 
       CHARACTER SPCDIC*150
       INTEGER spcidx,spcptr,PSPC,spclog
@@ -208,6 +214,10 @@ c-----------------------------------------------------------------------
       CALL setlg(F,PARIMA,Arimaf)
       CALL setint(0,PARIMA,Arimal)
       CALL setdp(ZERO,PARIMA,Arimap)
+c-----------------------------------------------------------------------
+c     set default value for Ap1
+c-----------------------------------------------------------------------
+      CALL setdp(ZERO,PARIMA,Ap1)
       CALL setchr(' ',POPRCR,Mdlttl)
       Nmdlcr=11
       Mdlttl(1:Nmdlcr)='ARIMA Model'
@@ -315,6 +325,12 @@ c-----------------------------------------------------------------------
       Nfcst=NOTSET
       Nbcst=NOTSET
       Lognrm=F
+c     set the initial appendfcst, appendbcst in forecast to False
+      Lfcst = F
+      Lbcst = F
+c     set the check of appendfcst, appendbcst exist in forecast to F
+      Lfestd = F
+      Lbestd = F
 c-----------------------------------------------------------------------
       Kdec=0
       Mxcklg=0
@@ -716,7 +732,8 @@ c-----------------------------------------------------------------------
 c-----------------------------------------------------------------------
 c     Calculate the forecasts if requested.
 c-----------------------------------------------------------------------
-  100   CALL gtfcst(Fctdrp,Nfcst,Nbcst,Ciprob,Lognrm,Inptok)
+  100   CALL gtfcst(Fctdrp,Nfcst,Nbcst,Ciprob,Lognrm,Lfestd,Lfcst,
+     &              Lbestd,Lbcst,Inptok)
         IF(Lfatal)RETURN
         IF(Nfcst.gt.0.or.Nbcst.gt.0.or.hvfcst)Ldestm=T
         IF(.not.Lmodel)Lmodel=T
@@ -968,6 +985,12 @@ c-----------------------------------------------------------------------
         END IF
        END IF
        Tmpma=Muladd
+c-----------------------------------------------------------------------
+c     Reset Savfct and Savbct if it is explicitly defined in forecast
+c     appendfcst, appendbcst
+c-----------------------------------------------------------------------
+      IF (hvfcst.and.Lfestd)Savfct = Lfcst
+      IF (hvfcst.and.Lbestd)Savbct = Lbcst
 c-----------------------------------------------------------------------
 c     Read in a previously stored model file, if requested
 c-----------------------------------------------------------------------
