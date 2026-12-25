@@ -16,6 +16,10 @@ X13_OBJECTS = $(patsubst %.f,%.o,$(wildcard *.f))
 
 all: $(SHLIB) x13as
 
+# Recompile everything if an include file changes, for example after switching
+# branches. Otherwise the program could mix old and new objects.
+$(X13_OBJECTS): $(wildcard *.i *.cmn *.prm *.var)
+
 # A static Fortran runtime starts faster, but some systems do not have one.
 x13as: $(X13_OBJECTS)
 	$(FC) -static-libgfortran -static-libgcc -static-libquadmath \

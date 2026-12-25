@@ -338,6 +338,10 @@ test_that("an error says when the X-13 program cannot start", {
   skip_on_os("windows")
   local_program("exit 0", mode = "644")
   expect_error(x13_run(spec), class = "x13r_start_failed")
+
+  # Some systems start a process and only then find that they cannot run it.
+  local_program("exit 127")
+  expect_error(x13_run(spec), class = "x13r_start_failed")
 })
 
 test_that("runs in parallel processes give the same results", {
