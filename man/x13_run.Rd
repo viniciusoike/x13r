@@ -15,25 +15,35 @@ normalized path can have at most 500 bytes.}
 diagnostics summary.}
 }
 \value{
-\code{spec}, invisibly.
+The path of the output files, without an extension. Table \code{d11},
+for example, is in \verb{<output>.d11}, and the messages that X-13 prints are
+in \verb{<output>.console}. The files are deleted when the R session ends.
 }
 \description{
 Runs the X-13ARIMA-SEATS program inside the R process. X-13 reads
-\verb{<spec>.spc} and writes its output files next to it, using \code{spec} as the
-file prefix.
+\verb{<spec>.spc} and writes its output files to a new temporary directory, so
+each run starts clean and the spec's own directory does not change.
 }
 \details{
-X-13 prints its banner and progress messages to the process stdout, so
-\code{\link[utils:capture.output]{utils::capture.output()}} and \code{\link[=sink]{sink()}} do not catch them. It also keeps
-global state, so concurrent runs in one process are unsafe.
+Relative paths inside the spec file refer to the R working directory.
+
+X-13 expects to start in a new process, so the package reloads its shared
+library before each run to clear the memory of the previous one. Run one
+series at a time in each R process.
 }
 \section{Errors}{
 
-When X-13 fails, \code{x13_run()} raises an error of class \code{x13r_error}. The
-message includes the \code{ERROR} lines from \verb{<spec>.err} when X-13 writes that
-file. X-13 prints some errors, such as an unknown flag, only to stdout. A
-\code{spec} or flag longer than 500 bytes raises an error of class
-\code{x13r_path_too_long}, which inherits from \code{x13r_error}, before X-13 starts.
+When X-13 fails, \code{x13_run()} raises an error of class \code{x13r_error} with the
+reasons that X-13 gave. Its \code{output} field holds the path of the output
+files. Two conditions have their own class, which inherits from
+\code{x13r_error}:
+\itemize{
+\item \code{x13r_no_adjustment}: SEATS could not decompose the series, so X-13
+finished without a seasonal adjustment.
+\item \code{x13r_path_too_long}: a path or flag is longer than X-13 accepts, so it
+did not start.
+}
+
 A few internal X-13 failures still end the R session.
 }
 

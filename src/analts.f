@@ -421,8 +421,8 @@ c  note - change from SEATS 2002 - BCM
 *        call profiler(2,'before GETSERIES')
         call GETSERIES(oz,Nzread,ifail)
         if (ifail .ne. 0) then
-          write (*,'(//,6X,''INCORRECT NUMBER OF OBSERVATIONS'')')
-          write (*,'(6X,''FOR THE SERIES : '',A,//)') Titleg
+          write (90,'(//,6X,''INCORRECT NUMBER OF OBSERVATIONS'')')
+          write (90,'(6X,''FOR THE SERIES : '',A,//)') Titleg
           Ierr = 1
           Errext = 'Incorrect number of observations'
           go to 6000
@@ -1809,7 +1809,7 @@ C
                     if ((Mq.ne.12) .and. (Mq.ne.6) .and. (Mq.ne.4) .and.
      $                  (Mq.ne.3) .and. (Mq.ne.2) .and. (Mq.ne.1) .and.
      $                  (Mq.gt.12)) then
-                      write (*,'(//,8X,A,//)')
+                      write (90,'(//,8X,A,//)')
      $'FREQUENCY OF OBSERVATIONS NOT APPROPIATE FOR SEATS'
                       Iq = 24
                     end if
@@ -3203,10 +3203,10 @@ C   END OF CODE BLOCK
       goto 5119
  5017 continue
       write (Nio,'(4X,''NOT ENOUGH OBSERVATIONS'')')
-      write (*,'(4X,A)') 'WARNING : POSSIBLE ERROR IN SERIES LENGTH'
-      write (*,'(14X,A,/,14X,A)')
+      write (90,'(4X,A)') 'WARNING : POSSIBLE ERROR IN SERIES LENGTH'
+      write (90,'(14X,A,/,14X,A)')
      $         'PLEASE CHECK SERIES LENGTH', 'FOR THE SERIES :'
-      write (*,'(14X,A)') Titleg
+      write (90,'(14X,A)') Titleg
       zerr=2.0d0
       dvec(1)=zerr
       call usrentry(dvec,1,1,1,1,-3)
@@ -3594,9 +3594,9 @@ C Commented in order to permit the ENTRY Handle_Point
 C 25    continue
  7055 format (//,6x,'ERROR IN THE NAMELIST "INPUT" ')
  5024 continue
-      write (*,7055)
+      write (90,7055)
  7056 format (6x,'FOR THE SERIES : ',a,//)
-      write (*,7056) Titleg
+      write (90,7056) Titleg
 *      call profiler(2,'GO TO 6000, line 3547')
       go to 6000
  5025 continue
@@ -3615,10 +3615,10 @@ C   END OF CODE BLOCK
 C   LINES OF CODE COMMENTED FOR X-13A-S : 1
 C       write (Nio,7057)
 C   END OF CODE BLOCK 
-      write (*,'(4X,A)') 'WARNING : POSSIBLE ERROR IN INPUT FILE'
-      write (*,'(14X,A,/,14X,A)')
+      write (90,'(4X,A)') 'WARNING : POSSIBLE ERROR IN INPUT FILE'
+      write (90,'(14X,A,/,14X,A)')
      $       'PLEASE CHECK SERIES LENGTH', 'FOR THE SERIES :'
-      write (*,'(14X,A)') Titleg
+      write (90,'(14X,A)') Titleg
 C
 C Ifail .eq.0
 C      end if

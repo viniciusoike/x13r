@@ -1,3 +1,3 @@
 #' @keywords internal
-#' @useDynLib x13r, .registration = TRUE
+#' @useDynLib x13r
 "_PACKAGE"

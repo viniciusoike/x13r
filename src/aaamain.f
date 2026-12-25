@@ -66,7 +66,7 @@ c     Initialize variables
 C-----------------------------------------------------------------------
       Mt2=0
       Ng=8
-      STDERR=6
+      STDERR=STDOUT
       nfail=0
       xfail=0
       nopen=0
