@@ -80,6 +80,10 @@ c-----------------------------------------------------------------------
 c-----------------------------------------------------------------------
       UNDERFLOW=.TRUE.
       IF (x.eq.ZERO.or.y.eq.ZERO) RETURN
+      IF (DABS(x).ge.1D-150.and.DABS(y).ge.1D-150) THEN
+       UNDERFLOW=.FALSE.
+       RETURN
+      END IF
       dmin=DLOG10(dpmpar(2))
       xp = DLOG10(DABS(x)) + DLOG10(DABS(y))
       IF (xp.le.dmin) RETURN
