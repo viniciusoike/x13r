@@ -8,7 +8,7 @@ x13r compiles the Census X-13ARIMA-SEATS source (Version 1.1, Build 61) and
 runs it in-process through `x13_run()`. `tools/import-x13-source.R` downloads
 the source and applies three patches: `aaamain.f` turns the main program into
 the subroutine `x13main(Ifail)`, `getxop.f` reads its arguments from R, and
-`ddot.f` skips two logarithms in its underflow check when both factors are
+`ddot.f` skips three logarithms in its underflow check when both factors are
 large enough that their product cannot underflow.
 `src/x13r_init.c` applies gfortran's `-std=legacy` runtime settings when the
 package loads. Without them, libgfortran rejects some runtime format strings

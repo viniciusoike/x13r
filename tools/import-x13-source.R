@@ -9,7 +9,7 @@
 #    R process. Ifail reports the number of failed series.
 # 2. getxop.f: command-line arguments come from rgetarg(), which reads the
 #    arguments that the C wrapper received from R.
-# 3. ddot.f: UNDERFLOW() skips its two logarithms when both factors are at
+# 3. ddot.f: UNDERFLOW() skips its three logarithms when both factors are at
 #    least 1e-150 in absolute value, because their product cannot underflow.
 #    The check runs for every term of every dot product.
 #
