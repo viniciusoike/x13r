@@ -8,8 +8,8 @@ executable. When X-13 rejects a spec, its error messages come back as an R
 error.
 
 The package is experimental and exports no functions yet. Its internal
-function `x13_run()` runs an X-13 spec file and writes the usual X-13 output
-files next to it.
+function `x13_run()` runs an X-13 spec file, writes the usual X-13 output files
+to a temporary directory, and returns their path.
 
 ## Installation
 
@@ -41,9 +41,9 @@ writeLines(c(
   "x11{ save = (d11) }"
 ), paste0(spec, ".spc"))
 
-x13r:::x13_run(spec)
+output <- x13r:::x13_run(spec)
 
-adjusted <- read.table(paste0(spec, ".d11"), skip = 2, col.names = c("date", "value"))
+adjusted <- read.table(paste0(output, ".d11"), skip = 2, col.names = c("date", "value"))
 head(adjusted, 3)
 #>     date    value
 #> 1 194901 121.7202
@@ -51,7 +51,7 @@ head(adjusted, 3)
 #> 3 194903 125.3989
 ```
 
-X-13 also prints its banner and progress messages to the terminal.
+The messages that X-13 prints are in `<output>.console`.
 
 ## Limitations
 
@@ -59,7 +59,8 @@ X-13 also prints its banner and progress messages to the terminal.
   lower frequencies, such as bimonthly and half-yearly series.
 - A few internal X-13 failures, such as a buffer overflow, still end the R
   session.
-- X-13 keeps global state, so run one series at a time in each R process.
+- Run one series at a time in each R process. X-13 uses static memory, which
+  the package clears before each run.
 
 ## Relation to seasonal
 

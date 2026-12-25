@@ -4,7 +4,7 @@
 #include <R_ext/Rdynload.h>
 #include <string.h>
 
-void F77_NAME(x13main)(int *ifail);
+void F77_NAME(x13rrun)(int *istat);
 
 // A Fortran main program compiled by gfortran calls _gfortran_set_options
 // before anything else. X-13 relies on the settings that -std=legacy
@@ -21,7 +21,8 @@ static void x13r_set_fortran_options(void) {
   _gfortran_set_options(7, options);
 }
 
-// Arguments for the current run. Fortran argument 1 is x13_args[0].
+// Arguments for the current run. Like argv, element 0 is not a program
+// argument: it is the path of the file that receives the console output.
 static SEXP x13_args = NULL;
 
 // Called from rgetarg in x13r_glue.f. Fills buf with the characters of
@@ -29,8 +30,8 @@ static SEXP x13_args = NULL;
 // tells getxop that the argument list has ended.
 void F77_NAME(x13rarg)(int *n, int *buf, int *nchr) {
   const char *arg = "";
-  if (x13_args != NULL && *n >= 1 && *n <= XLENGTH(x13_args)) {
-    arg = CHAR(STRING_ELT(x13_args, *n - 1));
+  if (x13_args != NULL && *n >= 0 && *n < XLENGTH(x13_args)) {
+    arg = CHAR(STRING_ELT(x13_args, *n));
   }
   size_t len = strlen(arg);
   for (int i = 0; i < *nchr; i++) {
@@ -38,13 +39,24 @@ void F77_NAME(x13rarg)(int *n, int *buf, int *nchr) {
   }
 }
 
+// X-13 keeps its state in static memory and assumes that it starts zeroed,
+// as in a new process. x13_run() reloads this library before each run to get
+// that. The flag is static too, so it is still set only if the reload did not
+// give the library fresh memory, which some platforms do not guarantee.
+static int has_run = 0;
+
 SEXP x13r_run(SEXP args) {
   if (!isString(args)) error("`args` must be a character vector.");
-  int ifail = 0;
+  if (has_run) {
+    error("X-13 still holds the state of an earlier run. Restart R to run it again.");
+  }
+  has_run = 1;
+
+  int istat = 1;
   x13_args = args;
-  F77_CALL(x13main)(&ifail);
+  F77_CALL(x13rrun)(&istat);
   x13_args = NULL;
-  return ScalarInteger(ifail);
+  return ScalarInteger(istat);
 }
 
 static const R_CallMethodDef call_methods[] = {

@@ -241,6 +241,7 @@ c       write(*,*)'  exit seats'
         RETURN
        ELSE
 *       write(*,*)'  enter seatad'
+        IF(Issap.lt.2.and.Irev.lt.4)CALL x13rsa
         CALL seatad(Muladd,Ny,Nfcst)
 *       write(*,*)'  enter seatfc'
         CALL seatfc(Ny,Iagr)

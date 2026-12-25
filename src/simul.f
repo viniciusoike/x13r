@@ -126,7 +126,7 @@ c ****  Start of Executable Program
         RETURN
        END IF
       ELSE
-       WRITE (6,1010)
+       WRITE (90,1010)
  1010  FORMAT ('ON TOO BIG')
        SIMUL=0.0D0
        RETURN

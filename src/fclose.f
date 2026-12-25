@@ -59,7 +59,7 @@ c     ------------------------------------------------------------------
         END IF
        END DO
 c     ------------------------------------------------------------------
-       PRINT 1010,Handle
+       WRITE(STDOUT,1010)Handle
 c Later we are going to want to call the files by there file names
 c because the user won't know what the unit numbers are.
  1010  FORMAT(/,' File',i3,' not found to close')
