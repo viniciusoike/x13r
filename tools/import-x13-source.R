@@ -9,6 +9,9 @@
 #    R process. Ifail reports the number of failed series.
 # 2. getxop.f: command-line arguments come from rgetarg(), which reads the
 #    arguments that the C wrapper received from R.
+# 3. ddot.f: UNDERFLOW() skips its three logarithms when both factors are at
+#    least 1e-150 in absolute value, because their product cannot underflow.
+#    The check runs for every term of every dot product.
 #
 # The script copies and patches the source in a staging directory. It
 # replaces the vendored files in src/ only after every step succeeds, so a
@@ -119,6 +122,19 @@ write_staged(lines, "aaamain.f")
 # Patch 2: arguments come from R ----------------------------------------------
 
 patch_file("getxop.f", "CALL getarg\\(", "CALL rgetarg(", expected = 7)
+
+# Patch 3: fast path in the underflow check -----------------------------------
+
+insert_after(
+  "ddot.f",
+  "^      IF \\(x\\.eq\\.ZERO\\.or\\.y\\.eq\\.ZERO\\) RETURN$",
+  c(
+    "      IF (DABS(x).ge.1D-150.and.DABS(y).ge.1D-150) THEN",
+    "       UNDERFLOW=.FALSE.",
+    "       RETURN",
+    "      END IF"
+  )
+)
 
 # Replace the vendored files --------------------------------------------------
 

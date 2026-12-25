@@ -11,5 +11,5 @@ Copyright: Created by U.S. Government employees and not subject to copyright
   derivative works of the software outside the United States.
 License: X-13ARIMA-SEATS license and disclaimer (see LICENSE)
 Source: https://www.census.gov/data/software/x13as.html
-Modified: src/aaamain.f and src/getxop.f are patched by
+Modified: src/aaamain.f, src/getxop.f, and src/ddot.f are patched by
   tools/import-x13-source.R.
