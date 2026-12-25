@@ -60,11 +60,12 @@ time.
 1. Handle the remaining exit paths. Inspect each `ABORTA` caller and decide
    whether it can return safely through `abend`. If it cannot, give
    `x13_run()` an option to run in a child process.
-2. Set up GitHub Actions `R CMD check` on Linux, macOS, and Windows. Then
-   rename the include files to a standard extension in the import script,
-   and find out which files actually need `-fallow-argument-mismatch`.
-   Compare each platform's fixture output with the `seasonal` binary on
-   the same platform, and decide which tolerance the tests should use.
+2. Add macOS to the GitHub Actions `R CMD check`, which runs on Linux and
+   Windows and fails on errors only. Then rename the include files to a
+   standard extension in the import script, and find out which files
+   actually need `-fallow-argument-mismatch`. Compare each platform's
+   fixture output with the `seasonal` binary on the same platform, and
+   decide which tolerance the tests should use.
 3. Design the user-facing interface in a separate planning round. The
    priorities are setting regressors (trading days, Easter, Carnival,
    user-defined series), setting outliers by date and type, and replacing
