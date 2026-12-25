@@ -100,7 +100,7 @@ c       odd step
         end if
       end do
       BetaCfra=f
-      write(90,*)'Error MaxItera too small in BetaCfra'
+      write(*,*)'Error MaxItera too small in BetaCfra'
       return
       end
 

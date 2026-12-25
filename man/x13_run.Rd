@@ -20,16 +20,13 @@ for example, is in \verb{<output>.d11}, and the messages that X-13 prints are
 in \verb{<output>.console}. The files are deleted when the R session ends.
 }
 \description{
-Runs the X-13ARIMA-SEATS program inside the R process. X-13 reads
-\verb{<spec>.spc} and writes its output files to a new temporary directory, so
-each run starts clean and the spec's own directory does not change.
+Runs the X-13ARIMA-SEATS program in a new process and waits for it. X-13
+reads \verb{<spec>.spc} and writes its output files to a new temporary directory,
+so runs do not affect each other and the spec's own directory does not
+change.
 }
 \details{
 Relative paths inside the spec file refer to the R working directory.
-
-X-13 expects to start in a new process, so the package reloads its shared
-library before each run to clear the memory of the previous one. Run one
-series at a time in each R process.
 }
 \section{Errors}{
 
@@ -40,13 +37,13 @@ files. Some conditions have their own class, which inherits from
 \itemize{
 \item \code{x13r_no_adjustment}: SEATS could not decompose the series, so X-13
 finished without a seasonal adjustment.
+\item \code{x13r_crash}: X-13 stopped before it finished, so the output files may be
+incomplete.
 \item \code{x13r_path_too_long}: a path or flag is longer than X-13 accepts, so it
 did not start. The error has no \code{output} field.
-\item \code{x13r_load_failed}: the package could not reload its shared library, so
-X-13 did not start. The error has no \code{output} field.
+\item \code{x13r_start_failed}: the system could not start X-13. The error has no
+\code{output} field.
 }
-
-A few internal X-13 failures still end the R session.
 }
 
 \keyword{internal}

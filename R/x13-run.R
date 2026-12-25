@@ -1,14 +1,11 @@
 #' Run X-13ARIMA-SEATS on a spec file
 #'
-#' Runs the X-13ARIMA-SEATS program inside the R process. X-13 reads
-#' `<spec>.spc` and writes its output files to a new temporary directory, so
-#' each run starts clean and the spec's own directory does not change.
+#' Runs the X-13ARIMA-SEATS program in a new process and waits for it. X-13
+#' reads `<spec>.spc` and writes its output files to a new temporary directory,
+#' so runs do not affect each other and the spec's own directory does not
+#' change.
 #'
 #' Relative paths inside the spec file refer to the R working directory.
-#'
-#' X-13 expects to start in a new process, so the package reloads its shared
-#' library before each run to clear the memory of the previous one. Run one
-#' series at a time in each R process.
 #'
 #' @section Errors:
 #' When X-13 fails, `x13_run()` raises an error of class `x13r_error` with the
@@ -18,12 +15,12 @@
 #'
 #' * `x13r_no_adjustment`: SEATS could not decompose the series, so X-13
 #'   finished without a seasonal adjustment.
+#' * `x13r_crash`: X-13 stopped before it finished, so the output files may be
+#'   incomplete.
 #' * `x13r_path_too_long`: a path or flag is longer than X-13 accepts, so it
 #'   did not start. The error has no `output` field.
-#' * `x13r_load_failed`: the package could not reload its shared library, so
-#'   X-13 did not start. The error has no `output` field.
-#'
-#' A few internal X-13 failures still end the R session.
+#' * `x13r_start_failed`: the system could not start X-13. The error has no
+#'   `output` field.
 #'
 #' @param spec Path to the spec file, without the `.spc` extension. The
 #'   normalized path can have at most 500 bytes.
@@ -49,10 +46,10 @@ x13_run <- function(spec, flags = c("-n", "-s")) {
   }
 
   dir.create(output_dir)
-  args <- c(paste0(output, ".console"), spec, flags, "-o", output)
-  status <- .Call(fresh_x13_routine(), args)
+  console <- paste0(output, ".console")
+  status <- run_program(x13_program(), c(spec, flags, "-o", output), console)
 
-  if (status == 1) {
+  if (status == x13_failed) {
     cli::cli_abort(
       c("X-13 failed to process {.file {spc_file}}.", x13_reasons(output)),
       class = "x13r_error",
@@ -60,7 +57,7 @@ x13_run <- function(spec, flags = c("-n", "-s")) {
     )
   }
 
-  if (status == 2) {
+  if (status == x13_no_adjustment) {
     cli::cli_abort(
       c(
         "X-13 produced no seasonal adjustment for {.file {spc_file}}.",
@@ -72,42 +69,96 @@ x13_run <- function(spec, flags = c("-n", "-s")) {
     )
   }
 
+  if (status != x13_finished) {
+    cli::cli_abort(
+      c(
+        "X-13 crashed on {.file {spc_file}}.",
+        "x" = "{crash_reason(status, console)}"
+      ),
+      class = c("x13r_crash", "x13r_error"),
+      output = output
+    )
+  }
+
   output
 }
 
-# Fresh state ------------------------------------------------------------------
+# The X-13 program -------------------------------------------------------------
 
 # X-13 is written as a program that runs once: it expects its static memory
-# to start zeroed, and a second run would see values left by the first.
-# Reloading the shared library restores the memory of a new process. The
-# routine must be looked up after each reload, because its address can change.
-#
-# The path comes from the namespace, which still has it when an earlier reload
-# failed and left the library unloaded.
-fresh_x13_routine <- function(call = rlang::caller_env()) {
-  path <- getNamespaceInfo("x13r", "DLLs")[["x13r"]][["path"]]
-  if (is_x13_loaded()) {
-    dyn.unload(path)
-  }
-  dll <- tryCatch(
-    dyn.load(path),
-    error = function(cnd) {
-      cli::cli_abort(
-        c(
-          "Could not reload the X-13 library {.file {path}}.",
-          "i" = "Check that x13r is still installed there, then try again."
-        ),
-        class = c("x13r_load_failed", "x13r_error"),
-        call = call,
-        parent = cnd
-      )
-    }
+# to start zeroed, and some errors end the process. Every run therefore gets
+# a new process.
+
+# Exit statuses set by src/x13r_main.f. Any other status is a crash.
+x13_finished <- 3L
+x13_failed <- 4L
+x13_no_adjustment <- 5L
+
+# The program is in bin/ of the installed package, or in src/ after
+# devtools::load_all().
+x13_program <- function() {
+  name <- if (.Platform$OS.type == "windows") "x13as.exe" else "x13as"
+  programs <- file.path(
+    getNamespaceInfo("x13r", "path"),
+    c("bin", "src"),
+    name
   )
-  getNativeSymbolInfo("x13r_run", dll)
+  c(programs[file.exists(programs)], programs)[1]
 }
 
-is_x13_loaded <- function() {
-  "x13r" %in% names(getLoadedDLLs())
+# Runs `program`, waits for it, and returns its exit status, or minus the
+# signal number if a signal ended it. What it prints goes to the file
+# `console`. system2() also works on Unix, but the shell that it starts adds
+# about 2 ms to each run.
+run_program <- function(program, args, console, call = rlang::caller_env()) {
+  start_failed <- function(reason) {
+    cli::cli_abort(
+      c(
+        "Could not start the X-13 program {.file {program}}.",
+        "x" = "{reason}",
+        "i" = "Reinstalling x13r restores the program if it is missing."
+      ),
+      class = c("x13r_start_failed", "x13r_error"),
+      call = call
+    )
+  }
+
+  status <- tryCatch(
+    if (.Platform$OS.type == "windows") {
+      args <- shQuote(args, type = "cmd")
+      system2(program, args, stdout = console, stderr = console)
+    } else {
+      .Call(x13r_run, program, args, console)
+    },
+    # system2() warns if the program cannot start, but not about its status.
+    warning = function(cnd) start_failed(conditionMessage(cnd)),
+    error = function(cnd) start_failed(conditionMessage(cnd))
+  )
+
+  # Some systems report a program that cannot start only through this status.
+  if (status == 127) {
+    start_failed("The system could not run it.")
+  }
+  status
+}
+
+# The Fortran runtime prints a message for most crashes.
+crash_reason <- function(status, console) {
+  pattern <- "^(Fortran runtime error|Program received signal|(ERROR )?STOP)"
+  reason <- grep(
+    pattern,
+    trimws(readLines(console, warn = FALSE)),
+    value = TRUE,
+    useBytes = TRUE
+  )
+
+  if (length(reason) > 0) {
+    reason[1]
+  } else if (status < 0 && .Platform$OS.type == "unix") {
+    paste("Signal", -status, "ended it.")
+  } else {
+    paste("It ended with exit status", paste0(status, "."))
+  }
 }
 
 # Path limits ------------------------------------------------------------------

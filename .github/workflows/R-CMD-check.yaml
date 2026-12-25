@@ -18,7 +18,8 @@ jobs:
       fail-fast: false
       matrix:
         config:
-          - {os: ubuntu-latest, r: 'release'}
+          - {os: ubuntu-latest,  r: 'release'}
+          - {os: windows-latest, r: 'release'}
 
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
@@ -39,9 +40,8 @@ jobs:
           extra-packages: any::rcmdcheck
           needs: check
 
-      # The Census source causes known warnings (file names, compiler flags,
-      # compiled code), so only errors, which include test failures, fail the
-      # check.
+      # The Census source causes known warnings (file names and compiler flags),
+      # so only errors, which include test failures, fail the check.
       - uses: r-lib/actions/check-r-package@v2
         with:
           args: '"--no-manual"'
