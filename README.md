@@ -2,9 +2,10 @@
 
 x13r runs the U.S. Census Bureau's
 [X-13ARIMA-SEATS](https://www.census.gov/data/software/x13as.html) seasonal
-adjustment program inside the R process. The package compiles the Census
-Fortran source itself, so it needs no external executable, and X-13 errors
-come back as R errors.
+adjustment program (Version 1.1, Build 61) inside the R process. The package
+compiles the Census Fortran source itself, so it needs no external
+executable. When X-13 rejects a spec, its error messages come back as an R
+error.
 
 The package is experimental and exports no functions yet. Its internal
 function `x13_run()` runs an X-13 spec file and writes the usual X-13 output
@@ -17,8 +18,10 @@ files next to it.
 pak::pak("viniciusoike/x13r")
 ```
 
-Building from source requires gfortran. On macOS, install it from
-<https://mac.r-project.org/tools/>; on Windows, it comes with Rtools.
+Building from source requires a C compiler, gfortran, and GNU make. On macOS,
+the Xcode command line tools provide the C compiler and make, and gfortran
+comes from <https://mac.r-project.org/tools/>. On Windows, Rtools provides all
+three.
 
 ## Example
 
@@ -41,12 +44,21 @@ writeLines(c(
 x13r:::x13_run(spec)
 
 adjusted <- read.table(paste0(spec, ".d11"), skip = 2, col.names = c("date", "value"))
-head(adjusted)
+head(adjusted, 3)
 #>     date    value
 #> 1 194901 121.7202
 #> 2 194902 124.5235
 #> 3 194903 125.3989
 ```
+
+X-13 also prints its banner and progress messages to the terminal.
+
+## Limitations
+
+- X-13 adjusts only monthly and quarterly series.
+- A few internal X-13 failures, such as a buffer overflow, still end the R
+  session.
+- X-13 keeps global state, so run one series at a time in each R process.
 
 ## Relation to seasonal
 

@@ -37,10 +37,16 @@ time.
   pins `-O2` with a GNU make pattern rule. Other platforms and compilers
   can still differ, for example x86_64 without fused multiply-add, so the
   byte-identical fixture comparison may fail on CI runners.
-- `R CMD check` reports five warnings: Fortran I/O in compiled code,
-  non-portable `PKG_FFLAGS`, non-standard file extensions in `src/`, a
-  `STOP` call in `polynom.o`, and a clang header warning from the local
+- `R CMD check` reports four warnings: Fortran I/O and a `STOP` call (in
+  `polynom.o`) in compiled code, non-portable `PKG_FFLAGS`, non-standard
+  file extensions in `src/`, and a clang header warning from the local
   toolchain.
+- The Census Bureau has released Build 62, and the package still vendors
+  Build 61. Build 62 changes 22 source files, mainly to add `appendfcst`
+  and `appendbcst` to the forecast spec and to fix graphics output files.
+  In a trial import all patches applied, and the s11 tables of the three
+  fixtures stayed byte-identical. The import script needs one change first,
+  because the Build 62 archive nests its files in a subfolder.
 - Local builds on this Mac need `R_MAKEVARS_USER` pointing at Homebrew
   gfortran, because R expects CRAN's gfortran at `/opt/gfortran`. Installing
   the CRAN toolchain from <https://mac.r-project.org/tools/> removes the need.
