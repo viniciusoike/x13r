@@ -72,17 +72,23 @@ if (!all(copied)) {
 
 # Patch helpers ---------------------------------------------------------------
 
+# Some Census files have CRLF line endings and Latin-1 comments. The helpers
+# keep both, so a patched file differs from the original only where patched.
 read_staged <- function(file) {
   readLines(file.path(stage_dir, file), warn = FALSE)
 }
 
 write_staged <- function(lines, file) {
-  writeLines(lines, file.path(stage_dir, file))
+  path <- file.path(stage_dir, file)
+  has_crlf <- as.raw(13) %in% readBin(path, "raw", file.size(path))
+  con <- file(path, "wb")
+  on.exit(close(con))
+  writeLines(lines, con, sep = if (has_crlf) "\r\n" else "\n", useBytes = TRUE)
 }
 
 patch_file <- function(file, pattern, replacement, expected = 1) {
   lines <- read_staged(file)
-  hits <- grep(pattern, lines)
+  hits <- grep(pattern, lines, useBytes = TRUE)
 
   if (length(hits) != expected) {
     cli::cli_abort(
@@ -90,13 +96,13 @@ patch_file <- function(file, pattern, replacement, expected = 1) {
     )
   }
 
-  lines[hits] <- sub(pattern, replacement, lines[hits])
+  lines[hits] <- sub(pattern, replacement, lines[hits], useBytes = TRUE)
   write_staged(lines, file)
 }
 
 insert_after <- function(file, pattern, new_lines) {
   lines <- read_staged(file)
-  hit <- grep(pattern, lines)
+  hit <- grep(pattern, lines, useBytes = TRUE)
 
   if (length(hit) != 1) {
     cli::cli_abort("Expected one match of {.code {pattern}} in {.file {file}}.")
