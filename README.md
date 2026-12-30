@@ -2,10 +2,10 @@
 
 x13r runs the U.S. Census Bureau's
 [X-13ARIMA-SEATS](https://www.census.gov/data/software/x13as.html) seasonal
-adjustment program (Version 1.1, Build 62) inside the R process. The package
-compiles the Census Fortran source itself, so it needs no external
-executable. When X-13 rejects a spec, its error messages come back as an R
-error.
+adjustment program (Version 1.1, Build 62) from R. The package compiles the
+Census Fortran source when it is installed, so there is nothing else to
+download. Each run gets its own process, so runs do not affect each other. When
+X-13 rejects a spec or crashes, the reason comes back as an R error.
 
 The package is experimental and exports no functions yet. Its internal
 function `x13_run()` runs an X-13 spec file, writes the usual X-13 output files
@@ -57,16 +57,13 @@ The messages that X-13 prints are in `<output>.console`.
 
 - X-11 adjusts only monthly and quarterly series. SEATS also accepts some
   lower frequencies, such as bimonthly and half-yearly series.
-- A few internal X-13 failures, such as a buffer overflow, still end the R
-  session.
-- Run one series at a time in each R process. X-13 uses static memory, which
-  the package clears before each run.
+- x13r cannot run in webR, which has no way to start another process.
 
 ## Relation to seasonal
 
 [seasonal](https://github.com/christophsax/seasonal) and
-[x13binary](https://github.com/x13org/x13binary) run the same Census program
-as a separate executable. The x13r tests check that the final seasonally
+[x13binary](https://github.com/x13org/x13binary) run the same Census program.
+The x13r tests check that the final seasonally
 adjusted series matches `seasonal::seas()` for several monthly series.
 
 ## License

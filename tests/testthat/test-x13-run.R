@@ -8,7 +8,7 @@ fixed_arima <- c(
 
 # Results ----------------------------------------------------------------------
 
-test_that("in-process X-13 matches the seasonal binary", {
+test_that("X-13 matches the seasonal binary", {
   for (name in fixtures) {
     output <- x13_run(local_fixture(name))
 
@@ -144,6 +144,15 @@ test_that("a long spec path leaves no stray files", {
   expect_identical(basename(list.files(parent, recursive = TRUE)), "long.spc")
 })
 
+test_that("the spec path can contain spaces", {
+  run_dir <- file.path(withr::local_tempdir(), "a folder")
+  dir.create(run_dir)
+  spec <- file.path(run_dir, "my spec")
+  file.copy(paste0(local_spec(fixed_arima), ".spc"), paste0(spec, ".spc"))
+
+  expect_true(file.exists(paste0(x13_run(spec), ".s11")))
+})
+
 test_that("a failed run writes nothing to the working directory", {
   spec <- local_fixture("airpassengers")
   withr::local_dir(withr::local_tempdir())
@@ -170,60 +179,6 @@ test_that("X-13 prints nothing to the process stdout", {
 
   expect_identical(tail(out, 1), "done")
   expect_no_match(out, "X-13ARIMA-SEATS|Execution")
-})
-
-# Reloading --------------------------------------------------------------------
-
-test_that("runs work again after the shared library could not be reloaded", {
-  skip_if_not_installed_x13r()
-  skip_on_os("windows") # a loaded library cannot be renamed there
-
-  lib <- withr::local_tempdir()
-  file.copy(system.file(package = "x13r"), lib, recursive = TRUE)
-  out <- run_in_new_session(
-    lib,
-    sprintf("spec <- %s", deparse(local_fixture("airpassengers"))),
-    "adjusts <- function() {",
-    "  file.exists(paste0(x13r:::x13_run(spec), '.s11'))",
-    "}",
-    "library_file <- getLoadedDLLs()[['x13r']][['path']]",
-    "hidden <- paste0(library_file, '.hidden')",
-    "stopifnot(file.rename(library_file, hidden))",
-    "err <- tryCatch(x13r:::x13_run(spec), error = identity)",
-    "writeLines(paste('class:', class(err)[1]))",
-    "options(warn = 2)",
-    "unloadNamespace('x13r')",
-    "writeLines('unloaded')",
-    "stopifnot(file.rename(hidden, library_file))",
-    "loadNamespace('x13r', lib.loc = lib)",
-    "writeLines(paste('after loading again:', adjusts()))",
-    "file.rename(library_file, hidden)",
-    "try(x13r:::x13_run(spec), silent = TRUE)",
-    "file.rename(hidden, library_file)",
-    "writeLines(paste('after retrying:', adjusts()))"
-  )
-
-  expect_contains(
-    out,
-    c(
-      "class: x13r_load_failed",
-      "unloaded",
-      "after loading again: TRUE",
-      "after retrying: TRUE"
-    )
-  )
-})
-
-test_that("X-13 refuses to run on the memory of an earlier run", {
-  spec <- local_fixture("airpassengers")
-  output <- x13_run(spec)
-
-  # Call the routine as x13_run() does, but without reloading the library.
-  routine <- getNativeSymbolInfo("x13r_run", getLoadedDLLs()[["x13r"]])
-  args <- c(paste0(output, ".console"), spec, "-n", "-s", "-o", output)
-  expect_error(.Call(routine, args), "state of an earlier run")
-
-  expect_true(file.exists(paste0(x13_run(spec), ".s11")))
 })
 
 # Errors -----------------------------------------------------------------------
@@ -329,4 +284,73 @@ test_that("paths too long for X-13 are rejected before the run", {
   spec <- file.path(withr::local_tempdir(), strrep("a", 180))
   file.create(paste0(spec, ".spc"))
   expect_error(x13_run(spec), class = "x13r_path_too_long")
+})
+
+# Crashes ----------------------------------------------------------------------
+
+test_that("a crash of X-13 raises an R error and keeps the session alive", {
+  spec <- local_spec(
+    "transform{ function = log }",
+    "arima{ model = (0 1 1)(0 1 1) }",
+    "x11{ save = (d11) }"
+  )
+  graphs <- withr::local_tempdir()
+  flags <- c("-n", "-s", "-g", graphs)
+  x13_run(spec, flags)
+
+  # X-13 cannot replace read-only files, and the Fortran runtime ends it.
+  files <- list.files(graphs, full.names = TRUE)
+  Sys.chmod(files, "444")
+  skip_if(file.access(files[1], 2) == 0, "this user can write to any file")
+
+  err <- expect_error(
+    x13_run(spec, flags),
+    "Fortran runtime error",
+    class = "x13r_crash"
+  )
+  expect_s3_class(err, "x13r_error")
+  expect_true(file.exists(paste0(err$output, ".console")))
+
+  expect_true(file.exists(paste0(x13_run(spec), ".d11")))
+})
+
+test_that("X-13 stopping early is a crash, whatever its exit status", {
+  skip_on_os("windows")
+  spec <- local_fixture("airpassengers")
+
+  # A Fortran STOP exits with status 0.
+  local_program(c("echo 'STOP function ABORTA' >&2", "exit 0"))
+  expect_error(x13_run(spec), "STOP function ABORTA", class = "x13r_crash")
+
+  local_program("exit 1")
+  expect_error(x13_run(spec), "status 1", class = "x13r_crash")
+
+  local_program("kill -SEGV $$")
+  expect_error(x13_run(spec), "Signal 11", class = "x13r_crash")
+})
+
+test_that("an error says when the X-13 program cannot start", {
+  spec <- local_fixture("airpassengers")
+
+  local_mocked_bindings(x13_program = function() "no-such-program")
+  expect_error(x13_run(spec), "no-such-program", class = "x13r_start_failed")
+
+  skip_on_os("windows")
+  local_program("exit 0", mode = "644")
+  expect_error(x13_run(spec), class = "x13r_start_failed")
+
+  # Some systems start a process and only then find that they cannot run it.
+  local_program("exit 127")
+  expect_error(x13_run(spec), class = "x13r_start_failed")
+})
+
+test_that("runs in parallel processes give the same results", {
+  skip_on_os("windows") # mclapply() cannot fork there
+  specs <- vapply(rep(fixtures, 2), local_fixture, "", env = environment())
+  read_s11 <- function(spec) read_x13_table(paste0(x13_run(spec), ".s11"))
+
+  expect_identical(
+    parallel::mclapply(specs, read_s11, mc.cores = 2),
+    lapply(specs, read_s11)
+  )
 })

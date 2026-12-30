@@ -67,3 +67,17 @@ run_in_new_session <- function(lib, ...) {
   writeLines(c(setup, ...), script)
   system2(file.path(R.home("bin"), "Rscript"), shQuote(script), stdout = TRUE)
 }
+
+# Makes x13_run() start a shell script instead of X-13.
+local_program <- function(lines, mode = "755", env = parent.frame()) {
+  program <- withr::local_tempfile(
+    lines = c("#!/bin/sh", lines),
+    .local_envir = env
+  )
+  Sys.chmod(program, mode)
+  local_mocked_bindings(
+    x13_program = function() program,
+    .package = "x13r",
+    .env = env
+  )
+}

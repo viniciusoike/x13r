@@ -3,7 +3,7 @@ Copyright: 2026 Vinicius Oike
 License: MIT (see LICENSE)
 
 Files: src/*.f src/*.i src/*.cmn src/*.prm src/*.var
-Except: src/x13r_glue.f
+Except: src/x13r_main.f
 Copyright: Created by U.S. Government employees and not subject to copyright
   in the United States (17 U.S.C. §105). The U.S. Department of Commerce
   reserves the right to seek copyright protection in other countries and

@@ -2,3 +2,5 @@ src/*.o
 src/*.so
 src/*.dll
 .Rproj.user
+src/x13as
+src/x13as.exe

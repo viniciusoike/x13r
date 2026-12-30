@@ -4,9 +4,9 @@
 \name{x13r-package}
 \alias{x13r}
 \alias{x13r-package}
-\title{x13r: In-Process X-13ARIMA-SEATS Seasonal Adjustment}
+\title{x13r: X-13ARIMA-SEATS Seasonal Adjustment}
 \description{
-Compiles the US Census Bureau X-13ARIMA-SEATS program into an R package and runs it in the R process, without an external executable.
+Compiles the US Census Bureau X-13ARIMA-SEATS program from source when the package is installed, and runs it in a separate process for each series.
 }
 \seealso{
 Useful links:

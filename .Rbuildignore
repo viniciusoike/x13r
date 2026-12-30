@@ -2,4 +2,5 @@
 ^data-raw$
 ^dev$
 ^README\.md$
+^src/x13as(\.exe)?$
 ^\.github$

@@ -1,5 +1,5 @@
 Package: x13r
-Title: In-Process X-13ARIMA-SEATS Seasonal Adjustment
+Title: X-13ARIMA-SEATS Seasonal Adjustment
 Version: 0.0.0.9000
 Authors@R: c(
     person("Vinicius", "Oike", , "viniciusoike@gmail.com", role = c("aut", "cre", "cph"),
@@ -7,9 +7,9 @@ Authors@R: c(
     person("U.S. Census Bureau", role = "ctb",
            comment = "X-13ARIMA-SEATS Fortran source in src/")
   )
-Description: Compiles the US Census Bureau X-13ARIMA-SEATS program into an
-    R package and runs it in the R process, without an external
-    executable.
+Description: Compiles the US Census Bureau X-13ARIMA-SEATS program from
+    source when the package is installed, and runs it in a separate process
+    for each series.
 License: file LICENSE
 Copyright: file inst/COPYRIGHTS
 URL: https://github.com/viniciusoike/x13r
@@ -20,6 +20,7 @@ Imports:
     cli,
     rlang
 Suggests: 
+    parallel,
     testthat (>= 3.0.0),
     withr
 Config/Needs/dev: dplyr, here, lubridate, metrosp, seasonal, sidrar
